@@ -16,7 +16,6 @@
 
   <!-- MindAR -->
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-
   <style>
     * {
       box-sizing: border-box;
@@ -56,7 +55,6 @@
       height: 100%;
     }
 
-
     /* =========================
        顶部 UI
     ========================= */
@@ -92,7 +90,6 @@
       border: 0;
 
       border-radius: 999px;
-
       padding: 13px 24px;
 
       font-size: 16px;
@@ -127,7 +124,6 @@
 
       background:
         rgba(0, 0, 0, 0.4);
-
       padding: 7px 12px;
 
       border-radius: 12px;
@@ -165,7 +161,6 @@
       pointer-events: none;
     }
 
-
     /* =========================
        音乐按钮
     ========================= */
@@ -202,7 +197,6 @@
       justify-content: center;
 
       cursor: pointer;
-
       box-shadow:
         0 4px 15px rgba(0, 0, 0, 0.25);
 
@@ -222,182 +216,19 @@
 
 
   <script>
-
-    /* =====================================================
-       二次平滑组件
-    ===================================================== */
-
-    AFRAME.registerComponent(
-      "smooth-follow",
-      {
-
-        schema: {
-
-          target: {
-            type: "selector"
-          },
-
-          positionSmooth: {
-            default: 0.10
-          },
-
-          rotationSmooth: {
-            default: 0.08
-          },
-
-          scaleSmooth: {
-            default: 0.12
-          }
-
-        },
-
-
-        init: function () {
-
-          this.targetPosition =
-            new THREE.Vector3();
-
-          this.targetQuaternion =
-            new THREE.Quaternion();
-
-          this.targetScale =
-            new THREE.Vector3(1, 1, 1);
-
-
-          this.currentPosition =
-            new THREE.Vector3();
-
-          this.currentQuaternion =
-            new THREE.Quaternion();
-
-          this.currentScale =
-            new THREE.Vector3(1, 1, 1);
-
-
-          this.initialized = false;
-
-          this.enabledTracking = false;
-
-
-          this.el.addEventListener(
-            "smoothStart",
-            () => {
-
-              this.enabledTracking = true;
-
-              this.initialized = false;
-
-            }
-          );
-
-
-          this.el.addEventListener(
-            "smoothStop",
-            () => {
-
-              this.enabledTracking = false;
-
-            }
-          );
-
-        },
-
-
-        tick: function () {
-
-          if (
-            !this.enabledTracking ||
-            !this.data.target
-          ) {
-
-            return;
-
-          }
-
-
-          const targetObject =
-            this.data.target.object3D;
-
-
-          targetObject.getWorldPosition(
-            this.targetPosition
-          );
-
-
-          targetObject.getWorldQuaternion(
-            this.targetQuaternion
-          );
-
-
-          targetObject.getWorldScale(
-            this.targetScale
-          );
-
-
-          if (
-            !this.initialized
-          ) {
-
-            this.currentPosition.copy(
-              this.targetPosition
-            );
-
-
-            this.currentQuaternion.copy(
-              this.targetQuaternion
-            );
-
-
-            this.currentScale.copy(
-              this.targetScale
-            );
-
-
-            this.initialized = true;
-
-          }
-
-          else {
-
-            this.currentPosition.lerp(
-              this.targetPosition,
-              this.data.positionSmooth
-            );
-
-
-            this.currentQuaternion.slerp(
-              this.targetQuaternion,
-              this.data.rotationSmooth
-            );
-
-
-            this.currentScale.lerp(
-              this.targetScale,
-              this.data.scaleSmooth
-            );
-
-          }
-
-
-          this.el.object3D.position.copy(
-            this.currentPosition
-          );
-
-
-          this.el.object3D.quaternion.copy(
-            this.currentQuaternion
-          );
-
-
-          this.el.object3D.scale.copy(
-            this.currentScale
-          );
-
-        }
-
+    // The target triggers playback. The camera-relative scene fits the viewport.
+    AFRAME.registerComponent("screen-portal", {
+      tick: function () {
+        if (!this.el.object3D.visible) return;
+        const camera = this.el.sceneEl.camera;
+        if (!camera || !camera.aspect || !camera.fov) return;
+        const vertical = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+        const horizontal = vertical * camera.aspect;
+        const distance = 0.34 + Math.max(0.36 / (vertical * 0.78),
+                                         0.36 / (horizontal * 0.82));
+        this.el.object3D.position.set(-0.26, -0.11, -distance);
       }
-    );
-
+    });
   </script>
 
 </head>
@@ -414,7 +245,6 @@
     <button id="start">
       开始 AR
     </button>
-
     <div id="status">
       点击“开始 AR”，允许摄像头，然后对准你的 Sketch Book
     </div>
@@ -453,7 +283,6 @@
       filterBeta: 500;
 
       warmupTolerance: 10;
-
       missTolerance: 15;
 
       maxTrack: 1;
@@ -487,7 +316,6 @@
         id="arVideo"
 
         src="./video/truman_portal_websafe.mp4"
-
         preload="auto"
 
         loop
@@ -520,19 +348,6 @@
 
 
     <!-- =========================
-         CAMERA
-    ========================= -->
-
-    <a-camera
-
-      position="0 0 0"
-
-      look-controls="enabled: false"
-
-    ></a-camera>
-
-
-    <!-- =========================
          MindAR 识别锚点
     ========================= -->
 
@@ -545,26 +360,19 @@
       "
 
     ></a-entity>
-
-
     <!-- =========================
-         平滑后的 AR 内容
+         CAMERA
     ========================= -->
 
-    <a-entity
+    <a-camera
 
-      id="contentRoot"
+      position="0 0 0"
 
-      visible="false"
-
-      smooth-follow="
-        target: #targetAnchor;
-        positionSmooth: 0.10;
-        rotationSmooth: 0.08;
-        scaleSmooth: 0.12;
-      "
+      look-controls="enabled: false"
 
     >
+    <!-- AR 内容固定在摄像机坐标中 -->
+    <a-entity id="contentRoot" visible="false" screen-portal>
 
 
       <!-- 后方阴影 -->
@@ -594,7 +402,6 @@
 
 
       <!-- 门后空间 -->
-
       <a-box
 
         id="portalBack"
@@ -636,7 +443,6 @@
         width="0.320"
 
         height="0.540"
-
         visible="true"
 
         material="
@@ -676,7 +482,6 @@
       <!-- 右门框 -->
 
       <a-box
-
         position="
           0.445
           0.14
@@ -717,7 +522,6 @@
           shader: flat;
           color: #171C24;
         "
-
       ></a-box>
 
 
@@ -728,10 +532,10 @@
         position="
           0.260
           -0.162
-          0.17
+          0.145
         "
 
-        width="0.29"
+        width="0.31"
 
         height="0.045"
 
@@ -752,15 +556,14 @@
         position="
           0.260
           -0.205
-          0.125
+          0.245
         "
 
-        width="0.22"
+        width="0.36"
 
         height="0.035"
 
-        depth="0.10"
-
+        depth="0.17"
         material="
           shader: flat;
           color: #314F70;
@@ -787,7 +590,6 @@
           opacity: 0.70;
           transparent: true;
         "
-
         animation="
           property: position;
           to: 0.02 0.38 0.26;
@@ -818,7 +620,6 @@
           opacity: 0.55;
           transparent: true;
         "
-
         animation="
           property: position;
           to: 0.50 0.30 0.25;
@@ -849,7 +650,6 @@
           opacity: 0.48;
           transparent: true;
         "
-
         animation="
           property: position;
           to: 0.55 0.02 0.24;
@@ -863,6 +663,7 @@
 
 
     </a-entity>
+    </a-camera>
 
   </a-scene>
 
@@ -878,7 +679,6 @@
 
     const target =
       document.querySelector("#targetAnchor");
-
     const contentRoot =
       document.querySelector("#contentRoot");
 
@@ -899,13 +699,11 @@
 
 
     let started = false;
+    let startupTimer;
 
-    let targetVisible = false;
-
-    let hideTimer = null;
+    let hasScanned = false;
 
     let audioUnlocked = false;
-
     let musicEnabled = true;
 
 
@@ -941,7 +739,6 @@
           "1";
 
       }
-
       else {
 
         musicBtn.textContent =
@@ -956,55 +753,12 @@
 
 
     /* =========================
-       清除隐藏计时器
-    ========================= */
-
-    function clearHideTimer() {
-
-      if (
-        hideTimer
-      ) {
-
-        clearTimeout(
-          hideTimer
-        );
-
-        hideTimer = null;
-
-      }
-
-    }
-
-
-    /* =========================
-       显示 AR
-    ========================= */
-
-    function showContent() {
-
-      clearHideTimer();
-
-
-      contentRoot.setAttribute(
-        "visible",
-        true
-      );
-
-
-      contentRoot.emit(
-        "smoothStart"
-      );
-
-    }
-
-
-    /* =========================
        播放 AR 内容
     ========================= */
 
     async function playARContent() {
 
-      showContent();
+      contentRoot.setAttribute("visible", true);
 
 
       /* 视频 */
@@ -1025,7 +779,6 @@
         }
 
       }
-
       catch (error) {
 
         console.warn(
@@ -1072,239 +825,83 @@
           "音乐播放失败：",
           error
         );
-
       }
 
     }
-
-
-    /* =========================
-       延迟隐藏
-    ========================= */
-
-    function hideARDelayed() {
-
-      clearHideTimer();
-
-
-      hideTimer =
-        setTimeout(
-
-          () => {
-
-
-            if (
-              !targetVisible
-            ) {
-
-
-              contentRoot.emit(
-                "smoothStop"
-              );
-
-
-              contentRoot.setAttribute(
-                "visible",
-                false
-              );
-
-
-              try {
-
-                video.pause();
-
-              }
-
-              catch (e) {}
-
-
-              try {
-
-                audio.volume = 0;
-
-              }
-
-              catch (e) {}
-
-            }
-
-          },
-
-          1200
-        );
-
-    }
-
 
     /* =========================
        开始 AR
     ========================= */
 
-    startBtn.addEventListener(
-
-      "click",
-
-      async () => {
-
-
-        if (
-          started
-        ) {
-
-          return;
-
-        }
-
-
-        started = true;
-
-
-        startBtn.style.display =
-          "none";
-
-
-        status.textContent =
-          "正在启动 AR，请允许摄像头权限…";
-
-
-        /* 解锁音乐 */
-
-        try {
-
-          audio.volume = 0;
-
-          await audio.play();
-
-          audioUnlocked = true;
-
-        }
-
-        catch (error) {
-
-          audioUnlocked = false;
-
-        }
-
-
-        /* 预热视频 */
-
-        try {
-
-          video.muted = true;
-
-          video.playsInline = true;
-
-          await video.play();
-
-          video.pause();
-
-          video.currentTime = 0;
-
-        }
-
-        catch (error) {
-
-          console.warn(
-            "视频预热失败：",
-            error
-          );
-
-        }
-
-
-        /* 启动 MindAR */
-
-        try {
-
-          const arSystem =
-            scene.systems[
-              "mindar-image-system"
-            ];
-
-
-          await arSystem.start();
-
-
-          status.textContent =
-            "AR 已启动：请扫描你的 Sketch Book";
-
-        }
-
-        catch (error) {
-
-          console.error(
-            error
-          );
-
-
-          status.textContent =
-            "无法启动摄像头，请检查浏览器权限";
-
-
-          startBtn.style.display =
-            "block";
-
-
-          started = false;
-
-        }
-
+    startBtn.addEventListener("click", () => {
+      if (started) return;
+      if (location.protocol === "file:" || !window.isSecureContext) {
+        status.textContent = "请从 GitHub Pages 的 HTTPS 扫描页打开，才能完整加载 AR。";
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        status.textContent = "当前浏览器不支持网页摄像头。请用之前成功的手机浏览器打开。";
+        return;
+      }
+      const arSystem = scene.systems?.["mindar-image-system"];
+      if (!scene.hasLoaded || !arSystem) {
+        status.textContent = "AR 组件还没加载完。请等几秒再点一次，或刷新页面。";
+        return;
       }
 
-    );
-
-
-    /* =========================
-       识别成功
-    ========================= */
-
-    target.addEventListener(
-
-      "targetFound",
-
-      async () => {
-
-
-        clearHideTimer();
-
-
-        targetVisible = true;
-
-
-        status.textContent =
-          "识别成功！《楚门的世界》AR 已启动";
-
-
-        await playARContent();
-
+      started = true;
+      startBtn.style.display = "none";
+      status.textContent = "正在打开摄像头，请在浏览器提示中选择允许…";
+      startupTimer = setTimeout(() => {
+        status.textContent = arSystem.video?.videoWidth
+          ? "摄像头已打开，仍在加载识别数据。请确认 targets.mind 能从扫描页访问。"
+          : "仍在等待摄像头画面。请检查浏览器权限或关闭占用摄像头的应用。";
+      }, 12000);
+      try {
+        arSystem.start();
+      } catch (error) {
+        clearTimeout(startupTimer);
+        console.error("AR 启动失败：", error);
+        arSystem.ui?.hideLoading();
+        startBtn.style.display = "block";
+        started = false;
+        status.textContent = "AR 初始化失败，请刷新后重试。";
+        return;
       }
 
-    );
+      // Camera activation must not wait for the audio or video files.
+      audio.play().then(() => {
+        audioUnlocked = true;
+        audio.volume = hasScanned && musicEnabled && !document.hidden ? 1 : 0;
+      }).catch(error => console.warn("音乐预热失败：", error));
+      video.play().then(() => {
+        if (hasScanned) return;
+        video.pause();
+        video.currentTime = 0;
+      }).catch(error => console.warn("视频预热失败：", error));
+
+    });
 
 
-    /* =========================
-       丢失目标
-    ========================= */
+    scene.addEventListener("arReady", () => {
+      clearTimeout(startupTimer);
+      if (!hasScanned) status.textContent = "请对准绘本上的《楚门的世界》";
+    });
 
-    target.addEventListener(
+    scene.addEventListener("arError", () => {
+      clearTimeout(startupTimer);
+      scene.systems?.["mindar-image-system"]?.ui?.hideLoading();
+      status.textContent = "摄像头未能启动。请在手机浏览器中允许摄像头后刷新。";
+    });
 
-      "targetLost",
-
-      () => {
-
-
-        targetVisible = false;
-
-
-        status.textContent =
-          "正在稳定追踪绘本…";
-
-
-        hideARDelayed();
-
-      }
-
-    );
+    target.addEventListener("targetFound", async () => {
+      if (hasScanned) return;
+      clearTimeout(startupTimer);
+      hasScanned = true;
+      status.textContent = "识别成功！《楚门的世界》";
+      document.querySelector("#hint").hidden = true;
+      await playARContent();
+    });
 
 
     /* =========================
@@ -1323,7 +920,6 @@
 
 
         updateMusicButton();
-
 
         if (
           !musicEnabled
@@ -1352,7 +948,7 @@
 
 
           audio.volume =
-            targetVisible
+            hasScanned
               ? 1
               : 0;
 
@@ -1366,7 +962,6 @@
           );
 
         }
-
       }
 
     );
@@ -1407,7 +1002,7 @@
         }
 
         else if (
-          targetVisible
+          hasScanned
         ) {
 
           playARContent();
@@ -1415,7 +1010,6 @@
         }
 
       }
-
     );
 
 
@@ -1461,7 +1055,6 @@
       }
 
     );
-
 
     /* =========================
        初始化
