@@ -1,0 +1,13 @@
+Movie AR Sketch Book
+
+这个文件夹包含总首页、《楚门的世界》章节封面、十张可点开的分镜及景别解析、谢幕引导和新版 AR。
+ar/index.html 是新版扫描页，手绘参考图、动画、扫描脚本和样式与它一起部署。
+扫描页启动后先显示实时摄像头。把完整手绘画页放进取景框并停一下，识别后会居中播放。
+
+GitHub Pages
+1. 解压后，将整个 movie-ar-sketch-book-complete 文件夹上传到仓库 main 分支的发布根目录。保留内部目录。
+2. 提交后，等最新一条 Pages 部署变绿。
+3. 用手机的 Safari 或 Chrome 打开下面的地址。
+https://acrylicmiao.github.io/movie-ar-sketchbook/movie-ar-sketch-book-complete/
+
+本地直接双击 index.html 可以查看首页和分镜。手机摄像头测试请从上面的 HTTPS 地址打开。

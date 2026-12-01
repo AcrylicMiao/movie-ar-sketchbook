@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Movie AR Sketch Book</title>
+<style>body{margin:0;min-height:100svh;display:grid;align-items:center;background:#e5e0d5}button{cursor:pointer}</style></head><body>
+<div id="movie-book-covers">
+  <main lang="zh-CN" aria-label="电影增强现实绘本">
+    <section data-view="home">
+      <div class="book-masthead">电影增强现实绘本</div>
+      <h1>Movie AR<br>Sketch Book</h1>
+      <p class="book-description">翻开手绘电影，看看一个镜头是怎么打动你的。</p>
+      <nav aria-label="绘本入口">
+        <button type="button" data-open="chapter" class="book-primary">翻开第一章</button>
+        <a href="ar/index.html">扫描我的绘本</a>
+      </nav>
+      <div class="book-directory">
+        <h2>章节目录</h2>
+        <button type="button" data-open="chapter" class="book-chapter">
+          <img src="truman-thumbnail.webp" alt="">
+          <span><small>第一章</small><strong>楚门的世界</strong><span class="book-subtitle">楚门的最后一次谢幕</span></span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+    <section data-view="chapter" hidden>
+      <button type="button" data-open="home" class="book-back">← 返回绘本</button>
+      <div class="book-chapter-name">第一章 · 楚门的世界</div>
+      <h2 class="book-question">你有没有想过，<br>天空的尽头为什么<br class="book-break">会有一扇门？</h2>
+      <nav aria-label="第一章入口">
+        <a class="book-primary" href="truman-wall/index.html">看经典分镜</a>
+      </nav>
+    </section>
+  </main>
+  <style>
+    #movie-book-covers { padding:12px; }
+    #movie-book-covers * { box-sizing:border-box; }
+    #movie-book-covers [hidden] { display:none !important; }
+    #movie-book-covers main { max-width:440px; margin:auto; background:#f5f0e6; color:#172b46; border:1px solid #d4c9b7; border-radius:18px; overflow:hidden; font:15px/1.55 system-ui,sans-serif; }
+    #movie-book-covers section { padding:clamp(16px, 5vw, 32px); display:grid; gap:16px; }
+    #movie-book-covers :is(h1,h2,p) { margin:0; color:inherit; }
+    #movie-book-covers h1 { font:500 clamp(38px,9vw,62px)/.95 Georgia,serif; letter-spacing:-.045em; }
+    #movie-book-covers h2 { font-size:20px; font-weight:650; }
+    #movie-book-covers .book-masthead, #movie-book-covers .book-chapter-name { font-size:13px; letter-spacing:.12em; color:#355678; }
+    #movie-book-covers .book-description { max-width:23em; }
+    #movie-book-covers nav { display:flex; flex-wrap:wrap; gap:8px 15px; align-items:center; }
+    #movie-book-covers :is(button,a) { min-height:44px; font:inherit; color:inherit; }
+    #movie-book-covers a { display:inline-flex; align-items:center; text-underline-offset:4px; }
+    #movie-book-covers button { border:0; background:transparent; text-align:left; padding:0; }
+    #movie-book-covers .book-primary { display:inline-flex; align-items:center; gap:12px; background:#172b46; color:#fffdf5; border-radius:6px; padding:8px 12px; text-decoration:none; }
+    #movie-book-covers .book-directory { display:grid; gap:9px; border-top:1px solid #b9b3a7; padding-top:16px; }
+    #movie-book-covers .book-chapter { display:grid; grid-template-columns:minmax(90px, 37%) minmax(0,1fr) auto; align-items:center; gap:10px; width:100%; }
+    #movie-book-covers .book-chapter img { display:block; width:100%; height:auto; aspect-ratio:16/9; border-radius:4px; }
+    #movie-book-covers .book-chapter small, #movie-book-covers .book-subtitle, #movie-book-covers .book-chapter strong { display:block; }
+    #movie-book-covers .book-subtitle { font-size:13px; }
+    #movie-book-covers .book-back { justify-self:start; font-size:14px; }
+    #movie-book-covers .book-question { font:650 clamp(25px,6.6vw,37px)/1.28 system-ui,sans-serif; letter-spacing:-.04em; }
+    @media (max-width:345px) { #movie-book-covers .book-break { display:none; } }
+    @media (prefers-reduced-motion:no-preference) {
+      #movie-book-covers [data-view]:not([hidden]) { animation:movie-book-page-in 320ms ease-out both; }
+      #movie-book-covers [data-view=chapter]:not([hidden]) .book-question { animation:movie-book-page-in 440ms 45ms ease-out both; }
+      #movie-book-covers [data-view=chapter]:not([hidden]) nav { animation:movie-book-page-in 420ms 100ms ease-out both; }
+      #movie-book-covers .book-primary > span { transition:transform 180ms ease-out; }
+      #movie-book-covers .book-primary:is(:hover,:focus-visible) > span { transform:translate(3px,-3px); }
+    }
+    @keyframes movie-book-page-in {
+      from { opacity:0; transform:translateY(8px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+  </style>
+  <script>
+    (() => {
+      const root = document.getElementById('movie-book-covers');
+      const views = [...root.querySelectorAll('[data-view]')];
+      if (location.hash === '#chapter') views.forEach(view => { view.hidden = view.dataset.view !== 'chapter'; });
+      root.querySelectorAll('button[data-open]').forEach(button => {
+        button.classList.add('cursor-interaction');
+        button.addEventListener('click', () => {
+          const target = button.dataset.open;
+          history.replaceState(null, '', target === 'chapter' ? '#chapter' : location.pathname);
+          views.forEach(view => { view.hidden = view.dataset.view !== target; });
+          root.querySelector('[data-view="' + target + '"] button')?.focus({ preventScroll:true });
+        });
+      });
+    })();
+  </script>
+</div>
+
+</body></html>
+

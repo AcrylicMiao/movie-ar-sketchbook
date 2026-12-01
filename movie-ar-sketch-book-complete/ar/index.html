@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>楚门的世界 · AR 扫描</title>
+  <link rel="stylesheet" href="scanner.css">
+  <script defer src="recognition.js"></script>
+  <script defer src="scanner.js"></script>
+</head>
+<body>
+  <video id="camera" autoplay muted playsinline aria-label="实时摄像头画面"></video>
+  <main>
+    <div class="guide" id="guide" hidden aria-hidden="true"></div>
+    <section id="portal" hidden aria-label="楚门的最后一次谢幕">
+      <div class="door"><video id="film" playsinline muted loop preload="metadata" src="truman.mp4"></video></div>
+      <div class="step upper"></div>
+      <div class="step lower"></div>
+    </section>
+    <header>
+      <a href="../truman-wall/index.html#finale">返回分镜</a>
+      <p id="message" role="status">点「开始 AR」，把整张手绘对准取景框。</p>
+      <div class="actions">
+        <button id="start" type="button">开始 AR</button>
+        <button id="restart" type="button" hidden>重新扫描</button>
+        <button id="sound" type="button" hidden aria-pressed="false">打开声音</button>
+      </div>
+    </header>
+  </main>
+</body>
+</html>

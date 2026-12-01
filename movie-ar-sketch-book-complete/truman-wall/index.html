@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>楚门的世界 · 分镜墙</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #05070d;
+    color: #e9e4d8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Segoe UI Mono", monospace;
+    overflow: hidden;
+  }
+  .wall { position: fixed; inset: 0; }
+
+  .hud { position: fixed; z-index: 5; pointer-events: none; }
+  .hud--top {
+    top: 0; left: 0; right: 0;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 26px 34px;
+  }
+  .brand small {
+    display: block; font-size: 10px; letter-spacing: 0.42em; color: #8d94a6; margin-bottom: 8px;
+  }
+  .brand h1 {
+    margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 400;
+    font-size: 26px; letter-spacing: 0.12em; color: #f4f1ea;
+  }
+  .brand span { display: block; margin-top: 8px; font-size: 11px; letter-spacing: 0.3em; color: #7b8296; }
+  .live { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 0.24em; color: #9aa1b3; padding-top: 6px; }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: #d76a5a; box-shadow: 0 0 10px #d76a5a; animation: pulse 2.4s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+  .hud--bottom {
+    bottom: 0; left: 0; right: 0; padding: 22px;
+    text-align: center; font-size: 10px; letter-spacing: 0.26em; color: #6f7688;
+  }
+
+  /* ------- DriftWall（原组件样式，未改动） ------- */
+  .drift-wall {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    perspective: var(--dw-perspective, 1200px); perspective-origin: 50% 50%;
+    --dw-tile-w: 200px; --dw-tile-h: 132px; --dw-gap: 18px; --dw-radius: 14px;
+    --dw-lift: 64px; --dw-dim: 0.55; --dw-gray: 0; --dw-overlay: #060010; --dw-edge: 40%;
+    -webkit-mask-image:
+      radial-gradient(ellipse 78% 82% at 50% 46%, #000 var(--dw-edge), transparent 100%),
+      linear-gradient(to top, #000 var(--dw-edge), transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      radial-gradient(ellipse 78% 82% at 50% 46%, #000 var(--dw-edge), transparent 100%),
+      linear-gradient(to top, #000 var(--dw-edge), transparent 100%);
+    mask-composite: intersect;
+  }
+  .drift-wall__plane {
+    position: absolute; top: 50%; left: 50%; display: flex; flex-direction: row;
+    transform-style: preserve-3d; cursor: pointer; transform-origin: 50% 50%; will-change: transform;
+  }
+  .drift-wall__col { position: relative; width: calc(var(--dw-tile-w) + var(--dw-gap)); transform-style: preserve-3d; }
+  .drift-wall__track { display: flex; flex-direction: column; will-change: transform; transform-style: preserve-3d; }
+  .drift-wall__tile {
+    position: relative; display: block; width: 100%; height: calc(var(--dw-tile-h) + var(--dw-gap));
+    flex: 0 0 auto; outline: none; transform-style: preserve-3d;
+  }
+  .drift-wall__inner {
+    position: absolute; inset: calc(var(--dw-gap) / 2); display: block;
+    border-radius: var(--dw-radius); overflow: hidden; background: #0b0b12;
+    opacity: var(--dw-dim); transform: translateZ(0); pointer-events: none;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .drift-wall__tile img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    filter: grayscale(var(--dw-gray)) saturate(0.92);
+    transition: filter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    user-select: none; -webkit-user-drag: none;
+  }
+  .drift-wall__overlay {
+    position: absolute; inset: 0; background: var(--dw-overlay); opacity: 0.42; pointer-events: none;
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .drift-wall__no {
+    position: absolute; left: 10px; bottom: 8px; font-size: 9px; letter-spacing: 0.22em;
+    color: rgba(244, 241, 234, 0.72); text-shadow: 0 1px 6px rgba(0,0,0,.8);
+    opacity: 0; transition: opacity .42s;
+  }
+  .drift-wall__tile.is-active .drift-wall__inner,
+  .drift-wall__tile:focus-visible .drift-wall__inner {
+    opacity: 1; transform: translateZ(var(--dw-lift)); box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.7);
+  }
+  .drift-wall__tile.is-active img,
+  .drift-wall__tile:focus-visible img { filter: grayscale(0) saturate(1.05); }
+  .drift-wall__tile.is-active .drift-wall__overlay,
+  .drift-wall__tile:focus-visible .drift-wall__overlay { opacity: 0; }
+  .drift-wall__tile.is-active .drift-wall__no,
+  .drift-wall__tile:focus-visible .drift-wall__no { opacity: 1; }
+  .drift-wall__tile:focus-visible .drift-wall__inner {
+    box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 255, 255, 0.9);
+  }
+
+  /* ------- 点击放大：一帧 + 拉片字幕 ------- */
+  .lb {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center; padding: 40px 24px;
+    background: rgba(4, 6, 12, 0.72); backdrop-filter: blur(14px) saturate(0.8);
+    -webkit-backdrop-filter: blur(14px) saturate(0.8);
+    animation: lb-fade .3s ease both;
+  }
+  @keyframes lb-fade { from { opacity: 0; } to { opacity: 1; } }
+  .lb__card {
+    margin: 0; display: flex; align-items: stretch;
+    width: min(1060px, 94vw); background: #0a0d16;
+    border: 1px solid rgba(233, 228, 216, 0.12); border-radius: 6px; overflow: hidden;
+    box-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.9);
+    animation: lb-in .42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes lb-in { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: none; } }
+  .lb__media { position: relative; flex: 1 1 62%; min-width: 0; background: #000; }
+  .lb__media img { display: block; width: 100%; height: 100%; object-fit: contain; aspect-ratio: 16 / 9; }
+  .lb__media::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), inset 0 -60px 80px -60px rgba(0,0,0,.9);
+  }
+  .lb__no {
+    position: absolute; left: 16px; bottom: 14px; font-size: 10px; letter-spacing: 0.3em; color: #f4f1ea;
+    text-shadow: 0 1px 8px rgba(0,0,0,.9);
+  }
+  .lb__cap { flex: 1 1 38%; padding: 30px 28px 26px; display: flex; flex-direction: column; justify-content: center; }
+  .lb__scene { font-size: 9px; letter-spacing: 0.28em; color: #7b8296; margin-bottom: 12px; }
+  .lb__cap h2 {
+    margin: 0 0 6px; font-family: Georgia, "Songti SC", "SimSun", serif; font-weight: 400;
+    font-size: 27px; letter-spacing: 0.1em; color: #f4f1ea;
+  }
+  .lb__rule { height: 1px; background: rgba(233,228,216,.14); margin: 18px 0 20px; }
+  .lb__note { display: flex; gap: 14px; margin-bottom: 15px; }
+  .lb__note:last-child { margin-bottom: 0; }
+  .lb__k {
+    flex: 0 0 auto; font-size: 10px; letter-spacing: 0.2em; color: #a89b7d; padding-top: 3px;
+  }
+  .lb__note p {
+    margin: 0; font-size: 12.5px; line-height: 1.85; color: #c9c4b8;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0.02em;
+  }
+  .lb__close {
+    position: fixed; top: 22px; right: 28px; width: 38px; height: 38px;
+    background: transparent; border: 1px solid rgba(233,228,216,.2); border-radius: 50%;
+    color: #e9e4d8; font-size: 20px; line-height: 1; cursor: pointer; transition: background .2s, border-color .2s;
+  }
+  .lb__close:hover { background: rgba(233,228,216,.1); border-color: rgba(233,228,216,.5); }
+  .lb__esc { position: fixed; bottom: 24px; left: 0; right: 0; text-align: center; font-size: 9px; letter-spacing: .28em; color: #6f7688; pointer-events: none; }
+
+  @media (max-width: 860px) {
+    .lb__card { flex-direction: column; width: min(560px, 94vw); max-height: 88vh; overflow-y: auto; }
+    .lb__cap { padding: 22px; }
+    .brand h1 { font-size: 20px; }
+  }
+  body { overflow: auto; }
+  .wall-stage { position: relative; height: 100svh; min-height: 430px; }
+  .wall, .hud { position: absolute; }
+  .hud a { pointer-events: auto; }
+  .hud--bottom { display: flex; justify-content: center; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .wall-link, .finale__button { display: inline-flex; align-items: center; min-height: 44px; color: #f4f1ea; padding: .5rem .85rem; background: #141e31; border: 1px solid #526888; border-radius: 4px; font: 14px/1.4 system-ui, sans-serif; }
+  .finale { min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: 1.25rem; padding: clamp(18px,5vw,70px); scroll-margin-top: 1rem; }
+  .finale img { display: block; width: min(100%, 1000px); height: auto; }
+  .finale p { margin: 0; text-align: center; font: 16px/1.5 system-ui, sans-serif; }
+  .lb__scene { color: #c3d5f3; font: 600 15px/1.4 system-ui, sans-serif; letter-spacing: .05em; }
+  .lb__note { display: block; }
+  .lb__k { display: block; padding: 0; margin-bottom: 4px; font-size: 13px; }
+  .lb__note p { font-size: 16px; line-height: 1.55; }
+  .lb__media img { height: 100%; min-height: 0; }
+  @media (max-width: 860px) {
+    .hud--top { padding: 16px; gap: 10px; }
+    .lb { padding: 58px 12px 16px; }
+    .lb__card { max-height: calc(100dvh - 74px); }
+    .lb__media { flex: none; }
+    .lb__media img { height: auto; }
+    .lb__close { top: 10px; right: 14px; width: 44px; height: 44px; }
+    .lb__esc { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="vendor/react.js"></script>
+<script src="vendor/react-dom.js"></script>
+<script>
+const { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } = React;
+const h = React.createElement;
+const AR_URL = '../ar/index.html';
+
+/* 分镜数据：图 + 编号 + 场景 + 三条拉片笔记（构图 / 氛围 / 叙事） */
+const SHOTS = [
+  ['早安，海文镇', 'MWS · 中远景', '楚门大致从大腿以上入画，低机位把他的挥手举到蓝天前。', '背景还容得下门廊和路人，一句问候看起来像一场有观众的亮相。'],
+  ['镜中人', 'MCU · 中近景', '透过镜面的圆线看，画面集中在楚门的头和胸口。', '镜上的线条把脸圈进一个小框。楚门看镜子，我们也因此像隔着镜面看他。'],
+  ['坠落的灯', 'MCU · 中近景', '略俯拍，楚门的脸和怀里的灯几乎占满画面。', '看他的视线往哪走。画面把坠落物留在眼前，把它来自哪里留在画外。'],
+  ['只淋他的雨', 'EWS · 大远景', '高角度下，人缩成一小点，垂直的雨柱却几乎贯穿画面。', '看看雨柱两旁。把周围空间留在画面里，观众才能看清这场雨的范围有多反常。'],
+  ['夜里的路', 'EWS · 大远景', '从高处看下去，亮着灯的车辆和路面只是暗色画面的一小块。', '灯光给视线划出一条很窄的路线。大片暗部保留了路的方向，也让周围环境难以辨认。'],
+  ['月亮控制室', 'WS · 远景', '整个控制室构成宽画幅，巨型监视器里的脸却是特写。', '对比屏幕上的脸和右边背对我们的人。同一画面里的两种尺度，让观看者和被观看者同时可见。'],
+  ['门前谢幕', 'EWS · 大远景', '楚门完整入画，但只占右上角一小块。台阶从左下把视线引向黑门。', '画面把他的动作留在很大的蓝色空间里。先看到布景的尺度，再看到这个小小的人决定离开。'],
+  ['街角的隐藏机位', 'MWS · 中远景', '从略高的位置向下看，楚门和周围行人同时入画。', '斜着伸进画面的墙边遮住了一部分街景。观察这个角度如何带出远处有人看着他的感觉。'],
+  ['电视机里的他', 'MCU · 中近景（屏幕内）', '电视屏幕让楚门的脸和上半身成为焦点，电视外壳仍然可见。', '两层画框同时留在画面里，让我们意识到自己正在和片中的观众一起看他。'],
+  ['走向出口', 'WS · 远景', '从侧面看，楼梯的斜线从楚门身边一直伸到画外。', '视线可以沿着台阶往上走，但这一帧还看不到台阶的终点。出口先以方向出现。']
+].map(([title, size, framing, effect], id) => {
+  const number = String(id + 1).padStart(2, '0');
+  return { id, title, size, image: `images/shot-${number}.jpg`, no: `SHOT ${number}`,
+    notes: [{ k: '看哪里', v: framing }, { k: '为什么有效', v: effect }] };
+});
+
+/* ---------------- DriftWall（原组件，仅新增 onSelect 与帧号） ---------------- */
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const columnFactor = (index, variance) => {
+  const pseudo = ((index * 0.6180339887 + 0.35) % 1) * 2 - 1;
+  return 1 + variance * pseudo;
+};
+
+const DriftWall = ({
+  items = SHOTS,
+  columns = 5,
+  tileWidth = 200,
+  tileHeight = 132,
+  gap = 18,
+  radius = 14,
+  tilt = 16,
+  turn = -14,
+  roll = 0,
+  perspective = 1200,
+  depth = 120,
+  speed = 42,
+  direction = 'up',
+  variance = 0.45,
+  parallax = 0.6,
+  pauseOnHover = false,
+  lift = 64,
+  fade = 0.6,
+  dim = 0.55,
+  grayscale = false,
+  overlayColor = '#060010',
+  onSelect,
+  className = '',
+  style
+}) => {
+  const containerRef = useRef(null);
+  const planeRef = useRef(null);
+  const trackRefs = useRef([]);
+  const rafRef = useRef(null);
+
+  const offsetsRef = useRef([]);
+  const velocitiesRef = useRef([]);
+  const hoveredColRef = useRef(-1);
+  const wallHoveredRef = useRef(false);
+  const pointerRef = useRef({ x: 0, y: 0 });
+  const pointerDampedRef = useRef({ x: 0, y: 0 });
+  const lastTsRef = useRef(null);
+
+  const [containerHeight, setContainerHeight] = useState(600);
+  const [activeId, setActiveId] = useState(null);
+  const activeIdRef = useRef(null);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    setReduced(prefersReducedMotion());
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = e => setReduced(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const columnItems = useMemo(() => {
+    const cols = Array.from({ length: columns }, () => []);
+    items.forEach((item, i) => cols[i % columns].push(item));
+    return cols.map(col => (col.length ? col : items.slice(0, 1)));
+  }, [items, columns]);
+
+  const columnMeta = useMemo(() => {
+    const unit = tileHeight + gap;
+    return columnItems.map(col => {
+      const copyHeight = Math.max(unit, col.length * unit);
+      const copies = Math.max(2, Math.ceil((containerHeight * 1.6) / copyHeight) + 1);
+      return { copyHeight, copies };
+    });
+  }, [columnItems, tileHeight, gap, containerHeight]);
+
+  useLayoutEffect(() => {
+    if (!containerRef.current) return;
+    const ro = new ResizeObserver(([entry]) => {
+      setContainerHeight(entry.contentRect.height || 600);
+    });
+    ro.observe(containerRef.current);
+    return () => ro.disconnect();
+  }, []);
+
+  const baseVelocities = useMemo(() => {
+    const dirSign = direction === 'up' ? 1 : -1;
+    return columnItems.map((_, c) => {
+      const altSign = c % 2 === 0 ? 1 : -1;
+      return speed * columnFactor(c, variance) * dirSign * altSign;
+    });
+  }, [columnItems, speed, direction, variance]);
+
+  useEffect(() => {
+    offsetsRef.current = columnMeta.map((meta, c) => meta.copyHeight * ((c * 0.37) % 1));
+    velocitiesRef.current = columnItems.map(() => 0);
+  }, [columnMeta, columnItems]);
+
+  const applyPlaneTransform = useCallback(
+    (px, py) => {
+      const plane = planeRef.current;
+      if (!plane) return;
+      plane.style.transform =
+        `translate(-50%, -50%) scale(1.18) ` +
+        `rotateX(${tilt + py}deg) rotateY(${turn + px}deg) rotateZ(${roll}deg) ` +
+        `translateZ(${-depth}px)`;
+    },
+    [tilt, turn, roll, depth]
+  );
+
+  useEffect(() => {
+    const animate = ts => {
+      if (lastTsRef.current === null) lastTsRef.current = ts;
+      const dt = Math.min(0.05, Math.max(0, ts - lastTsRef.current) / 1000);
+      lastTsRef.current = ts;
+
+      const maxTilt = parallax * 8;
+      const targetX = pointerRef.current.x * maxTilt;
+      const targetY = -pointerRef.current.y * maxTilt;
+      const damp = 1 - Math.exp(-dt / 0.12);
+      pointerDampedRef.current.x += (targetX - pointerDampedRef.current.x) * damp;
+      pointerDampedRef.current.y += (targetY - pointerDampedRef.current.y) * damp;
+      applyPlaneTransform(pointerDampedRef.current.x, pointerDampedRef.current.y);
+
+      if (!reduced) {
+        for (let c = 0; c < trackRefs.current.length; c++) {
+          const meta = columnMeta[c];
+          if (!meta) continue;
+          const paused = wallHoveredRef.current && pauseOnHover;
+          const factor = paused || hoveredColRef.current === c ? 0 : 1;
+          const target = baseVelocities[c] * factor;
+
+          const ease = 1 - Math.exp(-dt / (target === 0 ? 0.16 : 0.28));
+          velocitiesRef.current[c] += (target - velocitiesRef.current[c]) * ease;
+          let next = (offsetsRef.current[c] ?? 0) + velocitiesRef.current[c] * dt;
+          next = ((next % meta.copyHeight) + meta.copyHeight) % meta.copyHeight;
+          offsetsRef.current[c] = next;
+
+          const el = trackRefs.current[c];
+          if (el) el.style.transform = `translate3d(0, ${-next}px, 0)`;
+        }
+      } else {
+        for (let c = 0; c < trackRefs.current.length; c++) {
+          const el = trackRefs.current[c];
+          const meta = columnMeta[c];
+          if (el && meta) el.style.transform = `translate3d(0, ${-(offsetsRef.current[c] ?? 0)}px, 0)`;
+        }
+      }
+
+      rafRef.current = requestAnimationFrame(animate);
+    };
+
+    rafRef.current = requestAnimationFrame(animate);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+      lastTsRef.current = null;
+    };
+  }, [baseVelocities, columnMeta, pauseOnHover, parallax, reduced, applyPlaneTransform]);
+
+  const activate = useCallback((id, index) => {
+    activeIdRef.current = id;
+    hoveredColRef.current = index;
+    setActiveId(id);
+  }, []);
+  const release = useCallback(() => {
+    activeIdRef.current = null;
+    hoveredColRef.current = -1;
+    setActiveId(null);
+  }, []);
+
+  const handlePointerMove = useCallback(
+    e => {
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      if (parallax > 0 && !reduced) {
+        pointerRef.current = {
+          x: (e.clientX - rect.left) / rect.width - 0.5,
+          y: (e.clientY - rect.top) / rect.height - 0.5
+        };
+      }
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      const tile = hit && hit.closest ? hit.closest('[data-tile-id]') : null;
+      if (!tile) return;
+      const id = tile.dataset.tileId;
+      if (id === activeIdRef.current) return;
+      activeIdRef.current = id;
+      hoveredColRef.current = Number(tile.dataset.col);
+      setActiveId(id);
+    },
+    [parallax, reduced]
+  );
+
+  const handlePointerLeaveWall = useCallback(() => {
+    wallHoveredRef.current = false;
+    pointerRef.current = { x: 0, y: 0 };
+    release();
+  }, [release]);
+
+  const cssVars = useMemo(
+    () => ({
+      '--dw-tile-w': `${tileWidth}px`,
+      '--dw-tile-h': `${tileHeight}px`,
+      '--dw-gap': `${gap}px`,
+      '--dw-radius': `${radius}px`,
+      '--dw-perspective': `${perspective}px`,
+      '--dw-lift': `${lift}px`,
+      '--dw-dim': dim,
+      '--dw-gray': grayscale ? 1 : 0,
+      '--dw-overlay': overlayColor,
+      '--dw-edge': `${Math.max(0, (1 - fade) * 100)}%`,
+      ...style
+    }),
+    [tileWidth, tileHeight, gap, radius, perspective, lift, dim, grayscale, overlayColor, fade, style]
+  );
+
+  const renderTile = (item, id, colIndex) => {
+    const inner = h(
+      'span',
+      { className: 'drift-wall__inner' },
+      h('img', { src: item.image, alt: item.title ?? '', loading: 'lazy', decoding: 'async', draggable: false }),
+      h('span', { className: 'drift-wall__overlay', 'aria-hidden': 'true' }),
+      h('span', { className: 'drift-wall__no' }, item.no)
+    );
+    const commonProps = {
+      className: `drift-wall__tile${activeId === id ? ' is-active' : ''}`,
+      'data-tile-id': id,
+      'data-col': colIndex,
+      onFocus: () => activate(id, colIndex),
+      onBlur: release,
+      onClick: () => onSelect && onSelect(item),
+      onKeyDown: e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect && onSelect(item);
+        }
+      }
+    };
+    return h(
+      'div',
+      { key: id, tabIndex: 0, role: 'button', 'aria-label': item.title ?? 'tile', ...commonProps },
+      inner
+    );
+  };
+
+  const rootClass = ['drift-wall', reduced ? 'drift-wall--reduced' : '', className].filter(Boolean).join(' ');
+
+  return h(
+    'div',
+    {
+      ref: containerRef,
+      className: rootClass,
+      style: cssVars,
+      onPointerMove: handlePointerMove,
+      onPointerEnter: () => { wallHoveredRef.current = true; },
+      onPointerLeave: handlePointerLeaveWall,
+      role: 'group',
+      'aria-label': 'Drifting wall of tiles'
+    },
+    h(
+      'div',
+      { ref: planeRef, className: 'drift-wall__plane' },
+      columnItems.map((col, c) => {
+        const meta = columnMeta[c];
+        const copies = Array.from({ length: meta.copies });
+        return h(
+          'div',
+          { className: 'drift-wall__col', key: `col-${c}` },
+          h(
+            'div',
+            { className: 'drift-wall__track', ref: el => (trackRefs.current[c] = el) },
+            copies.map((_, copyIndex) => col.map((item, itemIndex) => renderTile(item, `${c}-${copyIndex}-${itemIndex}`, c)))
+          )
+        );
+      })
+    )
+  );
+};
+
+/* ---------------- 放大后的一帧 + 字幕 ---------------- */
+const Lightbox = ({ shot, onClose }) =>
+  h(
+    'div',
+    { className: 'lb', onClick: onClose, role: 'dialog', 'aria-modal': 'true', 'aria-label': shot.title },
+    h(
+      'figure',
+      { className: 'lb__card', onClick: e => e.stopPropagation() },
+      h(
+        'div',
+        { className: 'lb__media' },
+        h('img', { src: shot.image, alt: shot.title }),
+        h('span', { className: 'lb__no' }, `${shot.no} / 10`)
+      ),
+      h(
+        'figcaption',
+        { className: 'lb__cap' },
+        h('div', { className: 'lb__scene' }, shot.size),
+        h('h2', null, shot.title),
+        h('div', { className: 'lb__rule' }),
+        shot.notes.map(n =>
+          h('div', { className: 'lb__note', key: n.k }, h('span', { className: 'lb__k' }, n.k), h('p', null, n.v))
+        )
+      )
+    ),
+    h('button', { className: 'lb__close', onClick: onClose, 'aria-label': '关闭' }, '×'),
+    h('div', { className: 'lb__esc' }, '按 Esc 返回分镜墙')
+  );
+
+const App = () => {
+  const [active, setActive] = useState(() => {
+    const m = window.location.search.match(/shot=(\d+)/);
+    return m ? SHOTS[Number(m[1]) - 1] || null : null;
+  });
+
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') setActive(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  return h(
+    React.Fragment,
+    null,
+    h('section', { className: 'wall-stage', 'aria-label': '分镜墙', inert: active ? true : undefined },
+    h(
+      'div',
+      { className: 'wall' },
+      h(DriftWall, {
+        items: SHOTS,
+        columns: 5,
+        tileWidth: 200,
+        tileHeight: 132,
+        gap: 18,
+        tilt: 16,
+        turn: -14,
+        perspective: 1200,
+        depth: 120,
+        speed: 42,
+        direction: 'up',
+        variance: 0.45,
+        parallax: 0.6,
+        lift: 64,
+        fade: 0.6,
+        dim: 0.55,
+        overlayColor: '#060010',
+        onSelect: setActive
+      })
+    ),
+    h(
+      'div',
+      { className: 'hud hud--top' },
+      h(
+        'div',
+        { className: 'brand' },
+        
+        h('h1', null, 'THE TRUMAN SHOW'),
+        h('span', null, '楚门的世界 · 分镜墙')
+      ),
+      h('a', { className: 'wall-link', href: '../index.html#chapter' }, '返回章节封面')
+    ),
+    h('div', { className: 'hud hud--bottom' },
+      h('span', null, '点选分镜查看景别与分析'),
+      h('a', { className: 'wall-link', href: '#finale' }, '跳到谢幕镜头'))),
+    h('section', { id: 'finale', className: 'finale', 'aria-label': '谢幕镜头', inert: active ? true : undefined },
+      h('img', { src: 'images/shot-07.jpg', alt: '楚门张开双臂，站在蓝色台阶尽头的黑门前' }),
+      h('p', null, '翻到你手边的绘本，找到蓝色台阶和黑门。'),
+      h('a', { className: 'finale__button', href: AR_URL }, '进入 AR')),
+    active && h(Lightbox, { shot: active, onClose: () => setActive(null) })
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
+
