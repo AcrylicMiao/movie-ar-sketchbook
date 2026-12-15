@@ -11,6 +11,7 @@ const guide = document.getElementById("guide");
 const nightScene = document.getElementById("night-scene");
 const portal = document.getElementById("portal");
 const film = document.getElementById("film");
+const trumanMusic = document.getElementById("truman-music");
 const canvas = document.createElement("canvas");
 const ctx = canvas.getContext("2d", { willReadFrequently: true });
 const truman = {
@@ -40,6 +41,7 @@ let consecutiveMatches;
 let scanStarted;
 let phase = "idle";
 let revealAnimation;
+let playingChapter;
 
 async function prepare(item) {
   if (item.reference) return;
@@ -68,6 +70,7 @@ function readCameraFrame() {
 function reveal(item, recognized = true) {
   const scanFrame = guide.getBoundingClientRect();
   phase = "playing";
+  playingChapter = item;
   guide.hidden = true;
   preview.hidden = true;
   portal.classList.toggle("night", item === fight);
@@ -131,6 +134,9 @@ function scan() {
 }
 
 function resetPlayback() {
+  playingChapter = null;
+  trumanMusic.pause();
+  trumanMusic.currentTime = 0;
   revealAnimation?.cancel();
   nightScene.hidden = true;
   document.body.classList.remove("night-reveal");
@@ -139,8 +145,7 @@ function resetPlayback() {
   film.removeAttribute("src");
   film.load();
   film.muted = true;
-  sound.setAttribute("aria-pressed", "false");
-  sound.textContent = "Sound on";
+  updateSoundButton(false);
 }
 
 function beginScan() {
@@ -208,15 +213,38 @@ restart.addEventListener("click", requestScan);
 preview.addEventListener("click", () => {
   if (selected === truman && phase === "scanning") reveal(truman, false);
 });
-sound.addEventListener("click", () => {
-  film.muted = !film.muted;
-  sound.setAttribute("aria-pressed", String(!film.muted));
-  sound.textContent = film.muted ? "Sound on" : "Mute";
+function updateSoundButton(enabled) {
+  sound.setAttribute("aria-pressed", String(enabled));
+  sound.textContent = enabled ? "Mute" : "Sound on";
+}
+
+sound.addEventListener("click", async () => {
+  if (playingChapter !== truman) {
+    film.muted = !film.muted;
+    updateSoundButton(!film.muted);
+    return;
+  }
+  if (!trumanMusic.paused) {
+    trumanMusic.pause();
+    updateSoundButton(false);
+    return;
+  }
+  try {
+    await trumanMusic.play();
+    updateSoundButton(playingChapter === truman && !trumanMusic.paused);
+  } catch (error) {
+    if (playingChapter === truman && error.name !== "AbortError") {
+      message.textContent = "Could not play the soundtrack. Tap Sound on to retry.";
+    }
+  }
 });
 film.addEventListener("error", () => {
   if (phase === "playing") message.textContent = "Video unavailable. Check your connection and scan again.";
 });
-window.addEventListener("pagehide", stopCamera);
+window.addEventListener("pagehide", () => {
+  trumanMusic.pause();
+  stopCamera();
+});
 window.addEventListener("pageshow", event => {
   if (event.persisted) location.reload();
 });
