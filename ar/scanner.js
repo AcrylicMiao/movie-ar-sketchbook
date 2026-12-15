@@ -7,6 +7,7 @@ const restart = document.getElementById("restart");
 const sound = document.getElementById("sound");
 const nextChapter = document.getElementById("next-chapter");
 const guide = document.getElementById("guide");
+const nightScene = document.getElementById("night-scene");
 const portal = document.getElementById("portal");
 const film = document.getElementById("film");
 const canvas = document.createElement("canvas");
@@ -35,6 +36,7 @@ let stream;
 let scanTimer;
 let previous;
 let phase = "idle";
+let revealAnimation;
 
 async function prepare(item) {
   if (item.reference) return;
@@ -58,11 +60,27 @@ function readCameraFrame() {
 }
 
 function reveal(item) {
+  const scanFrame = guide.getBoundingClientRect();
   phase = "playing";
   guide.hidden = true;
   portal.classList.toggle("night", item === fight);
   portal.setAttribute("aria-label", item.title);
   portal.hidden = restart.hidden = sound.hidden = nextChapter.hidden = false;
+  if (item === fight) {
+    stopCamera();
+    nightScene.hidden = false;
+    document.body.classList.add("night-reveal");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const frame = portal.getBoundingClientRect();
+      const offsetX = scanFrame.left + scanFrame.width / 2 - (frame.left + frame.width / 2);
+      const offsetY = scanFrame.top + scanFrame.height / 2 - (frame.top + frame.height / 2);
+      revealAnimation = portal.animate([
+        { transform: `translate(-50%, -50%) translate(${offsetX}px, ${offsetY}px) scale(.72) rotateX(18deg)`, opacity: 0, clipPath: "inset(8% 10%)" },
+        { transform: "translate(-50%, -50%) scale(1.035)", opacity: 1, clipPath: "inset(0)" },
+        { transform: "translate(-50%, -50%) scale(1)", opacity: 1, clipPath: "inset(0)" }
+      ], { duration: 1000, easing: "cubic-bezier(.2,.75,.25,1)" });
+    }
+  }
   nextChapter.href = item.next;
   nextChapter.textContent = "Next · " + item.nextTitle;
   message.textContent = item.title + " · Page recognized";
@@ -98,10 +116,10 @@ function scan() {
   scanTimer = setTimeout(scan, 380);
 }
 
-function beginScan() {
-  phase = "scanning";
-  previous = null;
-  guide.hidden = false;
+function resetPlayback() {
+  revealAnimation?.cancel();
+  nightScene.hidden = true;
+  document.body.classList.remove("night-reveal");
   portal.hidden = restart.hidden = sound.hidden = nextChapter.hidden = true;
   film.pause();
   film.removeAttribute("src");
@@ -109,6 +127,12 @@ function beginScan() {
   film.muted = true;
   sound.setAttribute("aria-pressed", "false");
   sound.textContent = "Sound on";
+}
+
+function beginScan() {
+  phase = "scanning";
+  previous = null;
+  guide.hidden = false;
   message.textContent = selected?.hint || "Center the full Truman Show or Fight Club page and hold still.";
   scan();
 }
@@ -128,17 +152,18 @@ function stopCamera() {
   camera.srcObject = null;
 }
 
-start.addEventListener("click", async () => {
-  if (phase !== "idle") return;
+async function requestScan() {
+  if (phase !== "idle" && phase !== "playing") return;
   if (location.protocol === "file:" || !navigator.mediaDevices?.getUserMedia) {
     message.textContent = "Open this scanner over HTTPS or localhost to use the camera.";
     return;
   }
   phase = "starting";
+  resetPlayback();
   start.disabled = true;
   message.textContent = "Allow camera access to scan your sketchbook.";
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
+    stream ??= await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: "environment" }, width: { ideal: 960 } }, audio: false
     });
     camera.srcObject = stream;
@@ -159,9 +184,10 @@ start.addEventListener("click", async () => {
   } catch {
     fail("Could not load the artwork. Check your connection and retry.");
   }
-});
+}
 
-restart.addEventListener("click", beginScan);
+start.addEventListener("click", requestScan);
+restart.addEventListener("click", requestScan);
 sound.addEventListener("click", () => {
   film.muted = !film.muted;
   sound.setAttribute("aria-pressed", String(!film.muted));
