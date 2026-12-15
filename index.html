@@ -1,667 +1,103 @@
 <!doctype html>
-<html lang="zh-CN">
-
-<head>
-  <meta charset="utf-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-  >
-
-  <title>楚门的世界 · AR Sketch Book Final</title>
-
-  <!-- A-Frame -->
-  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-
-  <!-- MindAR -->
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Movie AR Sketch Book</title>
+<style>body{margin:0;min-height:100svh;display:grid;align-items:center;background:#e5e0d5}button{cursor:pointer}</style></head><body>
+<div id="movie-book-covers">
+  <main lang="en" aria-label="An illustrated guide to cinema">
+    <section data-view="home">
+      <div class="book-masthead">An illustrated guide to cinema</div>
+      <h1>Movie AR<br>Sketch Book</h1>
+      <p class="book-description">Explore the shots behind the paintings. Scan a page to see it move.</p>
+      <nav aria-label="Book navigation">
+        <button type="button" data-open="chapter" class="book-primary">Open Chapter 01</button>
+        <a href="ar/index.html">Scan a page</a>
+      </nav>
+      <div class="book-directory" id="chapters">
+        <h2>Chapters</h2>
+        <button type="button" data-open="chapter" class="book-chapter">
+          <img src="truman-thumbnail.webp" alt="">
+          <span><small>Chapter 01</small><strong>The Truman Show</strong><span class="book-subtitle">The final bow</span></span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <a class="book-chapter book-chapter-link" href="fight-club/index.html">
+          <span class="fight-cover" aria-hidden="true">FIGHT<br>CLUB</span>
+          <span><small>Chapter 02</small><strong>Fight Club</strong><span class="book-subtitle">Words you can’t shred</span></span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="book-chapter book-chapter-link" href="spider-man/index.html" lang="en">
+          <span class="spider-cover"><img src="spider-man/images/01.webp" alt=""><img src="spider-man/images/02.webp" alt=""></span>
+          <span><small>Chapter 03</small><strong>Spider-Man</strong><span class="book-subtitle">Parallel Frames</span></span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+    <section data-view="chapter" hidden>
+      <button type="button" data-open="home" class="book-back">← Back to the book</button>
+      <div class="book-chapter-name">Chapter 01 · The Truman Show</div>
+      <h2 class="book-question">Why is there a door at the edge of the sky?</h2>
+      <nav aria-label="Chapter navigation">
+        <a class="book-primary" href="truman-wall/index.html">Explore the shots</a>
+      </nav>
+    </section>
+  </main>
   <style>
-    * {
-      box-sizing: border-box;
+    #movie-book-covers { padding:12px; }
+    #movie-book-covers * { box-sizing:border-box; }
+    #movie-book-covers [hidden] { display:none !important; }
+    #movie-book-covers main { max-width:440px; margin:auto; background:#f5f0e6; color:#172b46; border:1px solid #d4c9b7; border-radius:18px; overflow:hidden; font:15px/1.55 system-ui,sans-serif; }
+    #movie-book-covers section { padding:clamp(16px, 5vw, 32px); display:grid; gap:16px; }
+    #movie-book-covers :is(h1,h2,p) { margin:0; color:inherit; }
+    #movie-book-covers h1 { font:500 clamp(38px,9vw,62px)/.95 Georgia,serif; letter-spacing:-.045em; }
+    #movie-book-covers h2 { font-size:20px; font-weight:650; }
+    #movie-book-covers .book-masthead, #movie-book-covers .book-chapter-name { font-size:13px; letter-spacing:.12em; color:#355678; }
+    #movie-book-covers .book-description { max-width:23em; }
+    #movie-book-covers nav { display:flex; flex-wrap:wrap; gap:8px 15px; align-items:center; }
+    #movie-book-covers :is(button,a) { min-height:44px; font:inherit; color:inherit; }
+    #movie-book-covers a { display:inline-flex; align-items:center; text-underline-offset:4px; }
+    #movie-book-covers button { border:0; background:transparent; text-align:left; padding:0; }
+    #movie-book-covers .book-primary { display:inline-flex; align-items:center; gap:12px; background:#172b46; color:#fffdf5; border-radius:6px; padding:8px 12px; text-decoration:none; }
+    #movie-book-covers .book-directory { display:grid; gap:9px; border-top:1px solid #b9b3a7; padding-top:16px; }
+    #movie-book-covers .book-chapter { display:grid; grid-template-columns:minmax(90px, 37%) minmax(0,1fr) auto; align-items:center; gap:10px; width:100%; }
+    #movie-book-covers .book-chapter-link { text-decoration: none; }
+    #movie-book-covers .book-chapter-link:hover strong { text-decoration: underline; }
+    #movie-book-covers .fight-cover { display: grid; align-content: center; aspect-ratio: 16 / 9; padding: 8px 12px; border-radius: 4px; background: #211717; color: #f4dfd8; font: 800 clamp(.75rem, 3vw, 1.1rem)/.92 system-ui, sans-serif; letter-spacing: -.03em; }
+    #movie-book-covers .book-chapter img { display:block; width:100%; height:auto; aspect-ratio:16/9; border-radius:4px; }
+    #movie-book-covers .book-chapter small, #movie-book-covers .book-subtitle, #movie-book-covers .book-chapter strong { display:block; }
+    #movie-book-covers .book-subtitle { font-size:13px; }
+    .spider-cover { position:relative; overflow:hidden; border-radius:4px; }
+    .spider-cover img + img { position:absolute; inset:0; clip-path:polygon(0 0,58% 0,42% 100%,0 100%); }
+    .spider-cover::after { content:""; position:absolute; top:-10%; left:50%; height:120%; width:2px; transform:rotate(16deg); background:#ffdb42; }
+    #movie-book-covers .book-back { justify-self:start; font-size:14px; }
+    #movie-book-covers .book-question { font:650 clamp(25px,6.6vw,37px)/1.28 system-ui,sans-serif; letter-spacing:-.04em; }
+    @media (max-width:345px) { #movie-book-covers .book-break { display:none; } }
+    @media (prefers-reduced-motion:no-preference) {
+      #movie-book-covers [data-view]:not([hidden]) { animation:movie-book-page-in 320ms ease-out both; }
+      #movie-book-covers [data-view=chapter]:not([hidden]) .book-question { animation:movie-book-page-in 440ms 45ms ease-out both; }
+      #movie-book-covers [data-view=chapter]:not([hidden]) nav { animation:movie-book-page-in 420ms 100ms ease-out both; }
+      #movie-book-covers .book-primary > span { transition:transform 180ms ease-out; }
+      #movie-book-covers .book-primary:is(:hover,:focus-visible) > span { transform:translate(3px,-3px); }
     }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-
-      width: 100%;
-      height: 100%;
-
-      overflow: hidden;
-
-      background: #000;
-
-      font-family:
-        Arial,
-        "Microsoft YaHei",
-        sans-serif;
-    }
-
-    body {
-      overscroll-behavior: none;
-      isolation: isolate;
-    }
-
-    a-scene {
-      position: fixed;
-
-      left: 0;
-      right: 0;
-      top: 0;
-      bottom: 0;
-
-      width: 100%;
-      height: 100%;
-    }
-
-    /* =========================
-       顶部 UI
-    ========================= */
-
-    #ui {
-      position: fixed;
-
-      z-index: 50;
-
-      left: 0;
-      right: 0;
-      top: 0;
-
-      padding:
-        calc(18px + env(safe-area-inset-top))
-        18px
-        18px;
-
-      display: flex;
-
-      flex-direction: column;
-
-      align-items: center;
-
-      gap: 10px;
-
-      pointer-events: none;
-    }
-
-    #start {
-      pointer-events: auto;
-
-      border: 0;
-
-      border-radius: 999px;
-      padding: 13px 24px;
-
-      font-size: 16px;
-
-      background: #fff;
-
-      color: #111;
-
-      box-shadow:
-        0 5px 25px rgba(0, 0, 0, 0.45);
-
-      cursor: pointer;
-
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    #start:active {
-      transform: scale(0.97);
-    }
-
-    #status {
-      color: #fff;
-
-      text-align: center;
-
-      font-size: 14px;
-
-      line-height: 1.5;
-
-      text-shadow:
-        0 2px 8px rgba(0, 0, 0, 0.9);
-
-      background:
-        rgba(0, 0, 0, 0.4);
-      padding: 7px 12px;
-
-      border-radius: 12px;
-
-      max-width: 90%;
-    }
-
-
-    /* =========================
-       底部提示
-    ========================= */
-
-    #hint {
-      position: fixed;
-
-      z-index: 50;
-
-      left: 16px;
-      right: 16px;
-
-      bottom:
-        calc(20px + env(safe-area-inset-bottom));
-
-      text-align: center;
-
-      color: #fff;
-
-      font-size: 13px;
-
-      line-height: 1.5;
-
-      text-shadow:
-        0 2px 8px rgba(0, 0, 0, 0.95);
-
-      pointer-events: none;
-    }
-
-    /* =========================
-       音乐按钮
-    ========================= */
-
-    #musicBtn {
-      position: fixed;
-
-      z-index: 60;
-
-      right: 0;
-
-      top: 74%;
-
-      transform: translateY(-50%);
-
-      width: 58px;
-      height: 58px;
-
-      border: 0;
-
-      border-radius: 30px 0 0 30px;
-
-      background:
-        rgba(255, 255, 255, 0.95);
-
-      color: #13c98a;
-
-      font-size: 27px;
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: center;
-
-      cursor: pointer;
-      box-shadow:
-        0 4px 15px rgba(0, 0, 0, 0.25);
-
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    #musicBtn:active {
-      transform:
-        translateY(-50%)
-        scale(0.95);
-    }
-
-    #scanning {
-      display: none;
+    @keyframes movie-book-page-in {
+      from { opacity:0; transform:translateY(8px); }
+      to { opacity:1; transform:translateY(0); }
     }
   </style>
+  <script>
+    (() => {
+      const root = document.getElementById('movie-book-covers');
+      const views = [...root.querySelectorAll('[data-view]')];
+      if (location.hash === '#chapter') views.forEach(view => { view.hidden = view.dataset.view !== 'chapter'; });
+      root.querySelectorAll('button[data-open]').forEach(button => {
+        button.classList.add('cursor-interaction');
+        button.addEventListener('click', () => {
+          const target = button.dataset.open;
+          history.replaceState(null, '', target === 'chapter' ? '#chapter' : location.pathname);
+          views.forEach(view => { view.hidden = view.dataset.view !== target; });
+          root.querySelector('[data-view="' + target + '"] button')?.focus({ preventScroll:true });
+        });
+      });
+    })();
+  </script>
+</div>
+
+</body></html>
 
-
-
-
-</head>
-
-
-<body>
-
-  <!-- =========================
-       UI
-  ========================= -->
-
-  <div id="ui">
-
-    <button id="start" type="button">
-      开始 AR
-    </button>
-    <div id="status" role="status">
-      点击“开始 AR”，允许摄像头，然后对准你的 Sketch Book
-    </div>
-
-  </div>
-
-
-  <button id="musicBtn">
-    ♪
-  </button>
-
-
-  <div id="hint">
-    尽量让整张绘本进入镜头，慢慢移动手机；识别后保持稳定
-  </div>
-
-
-  <div id="scanning"></div>
-
-
-  <!-- =========================
-       AR SCENE
-  ========================= -->
-
-  <a-scene
-
-    mindar-image="
-      imageTargetSrc: ./targets.mind?v=3;
-
-      autoStart: false;
-
-      uiScanning: #scanning;
-
-      filterMinCF: 0.0001;
-
-      filterBeta: 500;
-
-      warmupTolerance: 10;
-      missTolerance: 15;
-
-      maxTrack: 1;
-    "
-
-    color-space="sRGB"
-
-    renderer="
-      antialias: true;
-      colorManagement: true;
-      physicallyCorrectLights: false;
-    "
-
-    vr-mode-ui="enabled: false"
-
-    device-orientation-permission-ui="enabled: false"
-
-    embedded
-  >
-
-
-    <!-- =========================
-         ASSETS
-    ========================= -->
-
-    <a-assets>
-
-      <!-- 已验证可播放的视频 -->
-      <video
-
-        id="arVideo"
-
-        src="./video/truman_portal_websafe.mp4"
-        preload="auto"
-
-        loop
-
-        playsinline
-
-        webkit-playsinline
-
-        muted
-
-        crossorigin="anonymous"
-
-      ></video>
-
-
-      <!-- 原创音乐 -->
-      <audio
-
-        id="arAudio"
-
-        src="./music/truman.wav?v=4"
-
-        preload="auto"
-
-        loop
-
-      ></audio>
-
-    </a-assets>
-
-
-    <!-- =========================
-         CAMERA
-    ========================= -->
-
-    <a-camera
-
-      position="0 0 0"
-
-      look-controls="enabled: false"
-
-    ></a-camera>
-
-    <!-- =========================
-         MindAR 识别锚点
-    ========================= -->
-
-    <a-entity
-
-      id="targetAnchor"
-
-      mindar-image-target="
-        targetIndex: 0;
-      "
-
-    ></a-entity>
-
-
-    <!-- =========================
-         固定在屏幕中央的 AR 内容
-    ========================= -->
-
-    <a-entity
-
-      id="contentRoot"
-
-      visible="false"
-
-    >
-
-
-      <!-- 后方阴影 -->
-
-      <a-plane
-
-        id="shadow"
-
-        position="
-          0.17
-          0.105
-          0.045
-        "
-
-        width="0.63"
-
-        height="0.67"
-
-        material="
-          shader: flat;
-          color: #071019;
-          opacity: 0.30;
-          transparent: true;
-        "
-
-      ></a-plane>
-
-
-      <!-- 门后空间 -->
-      <a-box
-
-        id="portalBack"
-
-        position="
-          0.26
-          0.13
-          0.060
-        "
-
-        width="0.36"
-
-        height="0.55"
-
-        depth="0.10"
-
-        material="
-          shader: flat;
-          color: #10151C;
-        "
-
-      ></a-box>
-
-
-      <!-- 视频 -->
-
-      <a-video
-
-        id="videoPlane"
-
-        src="#arVideo"
-
-        position="
-          0.260
-          0.135
-          0.125
-        "
-
-        width="0.320"
-
-        height="0.540"
-        visible="true"
-
-        material="
-          shader: flat;
-          transparent: false;
-          opacity: 1;
-          side: double;
-        "
-
-      ></a-video>
-
-
-      <!-- 左门框 -->
-
-      <a-box
-
-        position="
-          0.075
-          0.14
-          0.18
-        "
-
-        width="0.045"
-
-        height="0.57"
-
-        depth="0.095"
-
-        material="
-          shader: flat;
-          color: #171C24;
-        "
-
-      ></a-box>
-
-
-      <!-- 右门框 -->
-
-      <a-box
-        position="
-          0.445
-          0.14
-          0.18
-        "
-
-        width="0.045"
-
-        height="0.57"
-
-        depth="0.095"
-
-        material="
-          shader: flat;
-          color: #171C24;
-        "
-
-      ></a-box>
-
-
-      <!-- 顶部门框 -->
-
-      <a-box
-
-        position="
-          0.260
-          0.425
-          0.18
-        "
-
-        width="0.415"
-
-        height="0.045"
-
-        depth="0.095"
-
-        material="
-          shader: flat;
-          color: #171C24;
-        "
-      ></a-box>
-
-
-      <!-- 第一层台阶 -->
-
-      <a-box
-
-        position="
-          0.260
-          -0.162
-          0.145
-        "
-
-        width="0.29"
-
-        height="0.045"
-
-        depth="0.15"
-
-        material="
-          shader: flat;
-          color: #426C99;
-        "
-
-      ></a-box>
-
-
-      <!-- 第二层台阶 -->
-
-      <a-box
-
-        position="
-          0.260
-          -0.205
-          0.245
-        "
-
-        width="0.36"
-
-        height="0.035"
-
-        depth="0.17"
-        material="
-          shader: flat;
-          color: #314F70;
-        "
-
-      ></a-box>
-
-
-      <!-- 粒子 1 -->
-
-      <a-sphere
-
-        position="
-          -0.02
-          0.33
-          0.22
-        "
-
-        radius="0.009"
-
-        material="
-          shader: flat;
-          color: #D7F1FF;
-          opacity: 0.70;
-          transparent: true;
-        "
-        animation="
-          property: position;
-          to: 0.02 0.38 0.26;
-          dur: 2200;
-          dir: alternate;
-          easing: easeInOutSine;
-          loop: true;
-        "
-
-      ></a-sphere>
-
-
-      <!-- 粒子 2 -->
-
-      <a-sphere
-
-        position="
-          0.53
-          0.24
-          0.20
-        "
-
-        radius="0.007"
-
-        material="
-          shader: flat;
-          color: #D7F1FF;
-          opacity: 0.55;
-          transparent: true;
-        "
-        animation="
-          property: position;
-          to: 0.50 0.30 0.25;
-          dur: 2600;
-          dir: alternate;
-          easing: easeInOutSine;
-          loop: true;
-        "
-
-      ></a-sphere>
-
-
-      <!-- 粒子 3 -->
-
-      <a-sphere
-
-        position="
-          0.58
-          -0.04
-          0.20
-        "
-
-        radius="0.006"
-
-        material="
-          shader: flat;
-          color: #A9D7F2;
-          opacity: 0.48;
-          transparent: true;
-        "
-        animation="
-          property: position;
-          to: 0.55 0.02 0.24;
-          dur: 2400;
-          dir: alternate;
-          easing: easeInOutSine;
-          loop: true;
-        "
-
-      ></a-sphere>
-
-
-    </a-entity>
-
-  </a-scene>
-  <script id="trumanTarget" type="application/octet-stream">gqF2AqhkYXRhTGlzdJGDq3RhcmdldEltYWdlgqV3aWR0aM0IiKZoZWlnaHTNDNSsdHJhY2tpbmdEYXRhkoWkZGF0YcYAAYEAz+Dn5N7f18zLysK0wVBHsiKDxtXe4N9ObNGRJePX5OXjtBjfvAvF2ejt6upBh9RTbuDq9vX2h0nQhjbf8vz797sS19URyOz9//z2NJHVQZXo/P779oND15A45vT9+/e5H9W0C9r0/fz67SSn32Nl7f7//fieLtyGPO3+//354hDL4Bu7+f7+/O08huFFiff//v3ze03lvyTq/f/+/OUVsuUnovz87P3vbmHmtyPy/v/+9cEe5uQluP3+/vvsVIXqelb8///+9K0k6rYZ8P////viJbHqVIP+///98HNk9I1V/v///vi7FuXgI8P+//773T2nyS7Z/////////////83n7+3z8eba4eTo5+6UMNFLatXt+fj2gELWxAza5Pf08eIHy9AVqt30+vb0Y2XWdEbe7/v6+ask1qMT3Pj9/PvUBMXbD6ft/v/89Upz3VN97P3//fiWK9mpIuf6/vz5zQvPxgLT9/78+/Azk+RrXfD+//36qCbfjC/w///+++QLyuETvfv+//3uQH/mPY77//7+9nZL7bUc8v7///3jB7jpG6/9+vP98mda6qsm9v7///ezHO/kDMX+/v7860KK7WZl/f///vSYLfCiE/j////62g7C6juV/v///vJdZPd3X/7///72oBT10gzk/v/+/Nohv7YV7P/////////////N6/Hw9PXp4NPZ7vj0xQ7HeTrY8/r6+KkT0OIPtu379vXyHpzaMIfj+fr59oE715Yj2/j9/v3MCNXEA9H7/v796Q2z2hmH8f7//vpjXOloZ/P+//77rRTewhDo/f/+/OAFy9cByPz+//7zQYLtdlP2/////K8g5pQr9P/+//7oC8zqFcH9/v/+9EB97ziS/v///vl0UvatIfb////93wPE5g+9/v7//vFfZ/OaM/r////5pRvi0wLc///+/ewznvFOe/7///74gEP0iCr8/////dIE1+cis//////2RlDbP3b+///++IUt+bcT+P7//v3WB9ijFPn/////////////0vD28vT48OTe4e3w+ekUvLELivf8+/zcBKfnLWPr9PT0+klv7Eth8v358/uoE9i5Cc/7/v796grA5QSd+v7//vUhnNgrcuv+//79fkfxf033/////ccG3toG4f7//v7tD8DnCLv+///++lFy+H5K+f////65F+2bJvb//v/+7g/M8BW6/v7//vpFfPczmv7////8dFX5pCj1/v///t4CzeIIxf7///72TnT6gz77///++5Yes58D3f////7wIrXzNpb+///++2dW8mxE/v////7ACOzjDcn/////9ihztCKN/v///vprOuSKLPv+//7+swbmgyb6/v7//////////9Pr8O728+3w+fbx8/vrJnavA074/fz98hJmvj8kwvHf2f1jM7lWK9z88uX8vAGnpwJ5/f/+/usOZ9IMTPX+//75MHOZO0bX/v7//ok3wXUk6v/////JAbfNB7T+///+9hWW1g6U/v////1dTNduM/D/////twzRhBfa/////+4KsMUOi/7////+PGPLJnTv/////nI/wmoe0f7///7eAbKnAZr+/////DdkxEg29P///v14MMByDc7/////5wylxRiP/v////xAWs9CTvL////+rxXorwTO/////+4NseAdnP7////+T2nHRULq/v///4wh00s42P7+///////////T1tnc9PLv7e/x8O7u2kZJzSVH4dDU5NUuMahRG6vJnITwfxGrcxHB7tLt/ckFma8NUP3+/PvnGS+VGC/s/P39+jRTgjcRyPb+/v6NEoSVCsv/////0gCErxOE/v////kPbNocZfz//v79XjjbbBzZ/////7UGsoIIuP/+/P7vCJe9D2r+/////jpZvBlo5f////58RL5qFrT+////2wGqlgCM/v////4yW5QsJe////7+aTfAZxG//////94DtrMIiP7////6IW+sJDrr/////qksxm8M2P/////WAqGVBJT+/////kBupSM+5f7///55L6knRc3+/v//////////1cy8zsPO0s3a4Ovt681iDAkDLZ9bfaCxUgcGAghnmnaZso0BDQUBstW68frVCygFAkb28urqyyUSCwEp1/HQ4s5IEQgNBr7Rx9TynAExIQCk/////+ACCxABRv37/v/5FxItCSb5/vz9/mUDIQ8Dy/7+/v+0ABYTAIf7+uv89Q4VHQA1/v////48DCEDFd3/////fQURBwCT/////9oBGBMAVv7////+KhksEBfy/////2URSzMDtv/////VAD5IAHL+////+hkTIAMo8/////+WIEcSFt7/////yAIuHQF+/v////4xFyQDL+z////+ZAwaBBfH/////////////9fi4sKXlJiwoKTG3NbCiwAEAi1bM2SMpIABFAkKZm94p5aoByQaAq3N1t7byB4VCwRb8ufbyt1BEC4KKMTRl7yZWAQGAgKlloV/i6MBHA4Aov////7lCxUYA0P87vz9+i8FEAMT+fT7/v5pABoPAMD88Pb+vQAVEAB/8vPq8PYVEBgANP7////+NQkjAwnf/v7//oEGEAYAmP/////ZABQSAGP+///+/SUeHAMj9P////9bCBULALr/////zgEWEgCE/v////gTExsCPvb/////hBAkDhbc/////7sGKA8Emf7////+JxkVAFLs/v///lgNGQFC0//////////////X3da/ipKcd31tgZuYoaskISRCXklJW3avGyYvG11whqCcvyoQQxC5t8jVzcVKCDEEcurfxbnHawIjByDQrnGcjmYCCAEDwJaPiXqaCBMPAKD////+6BoSJAZP/fD7+Pg3DSkCI/jy8P7+dwBIIQC93crS9MAAIhYAfOvw7N7qDBQsAjn+/////jsKHgMK5P39/v6HBQ4EAKz/////2wEoGQB0/v///vwhHR8CR/f/////VhAYBxDN/////8cEFQ8Gof7////1CxoZAlv4/////3caLgg34f////+0DC0PELH+/////CoaDgFx7P7///5QHhwAYt3/////////////1byilIyYkmuOhG+GkpmWhZCfln9OSVRbaWBramRmdY9viKuaaIWIzczTx8CzdHJ1ZaHSy8jBlpF+eGt339iRpKSbYYRdR6yWmXdtnC1oWBux/P39/fFKOVIda/38/P3yYAw3ECzx7+n6/pITJC4QzOrb4fHCESojEoPs9PLv7i4sMiht/f38+flZO0UsNd/v7vr2nlJxXV7d/v/+/u5raWtZs/7+/v7+WTlbOXT7/v7+/nEvSAoe1v39/fnFDxkQDbb9/Pv99Q4YGAd7+/////6PJSsYSun/////txIhEC7I/v///v49Myoolvf+/v/+gVlCNpjp/v7+/v78/Pr599WtmpmEjImHeIN+iaekkpOJl4iOb3R4fmZzb32Hnp2ZkY2npqSXjIKIiLd9jpTA06q4vL2unoqOmJOEos3Xv5GZkL7N0L/Jta6ZkbKk4eS45+3y8uvpyNryw9n7/Pz9+tvF6Mq+9fb48fXi1d/cyvHx6O/x5N3l6dju9vr3+vbL6/Lw+Pz47+3s3tre0M3g3Ofl6N7R6ODj8fv+/vvx7+Xw3+/07/n7+Lqu28STy83u3/u0lcOIl/Tt3dC+nSmJfE/q8rvRxNI4kp+C6f7////+5bHT0t39//////K+y8PH9f7///7+8PPx6/P69fn8/fHq6Ojz8/n3+fj08/L25ubRmpiEhpKEpYmChXmKoZekjquUm6Kbo6eVlYGaiZBzdIORh6aOnYJ6ZWJxaY54gcV4kWxrdXF/gHd1bHOko6iqqKmpq7eru6yCg4iZzOPc3s/TuaeUgNLL1tbq5fDw9vHv8/Pz8Ovk4tjZ5uzq49fe3uDe3+D2+ffy9Pj37u3v6PL38/bv6N/X1L+9v7e8wbbDyMLKtMPUzeji8fPa09bf4N3U2d/y4t1pbqdBOJSin6zcfJSXqM77/Pbb2K9rkZJu1vvm6tSWfZKggrnv8PXk876yutv3+v7////54PXb7f3///79/fTy8+ny9fbz4tV9mtDK5uDk3uTr49PK0sPOz5KbmZGai5aYhYqKh4WamoOTiZOkpKanq4ydnI2Gf4mJfXB8d3t/cmtmZH98e3nQhWZgZV1dXmdgYl9hb2+Aipmpr7mwr6COh5CDm7W+v7G5r7Wgn7SomrS2usa7v8Pg6uXm4tzKyI2XnZnI1trGkqecn5yE4N3i3da7rrnQu7bm39navszNtaOtn3V3U09aXFVWbGGPg2KfXbWTmm2TrrfHo7mOnYF8onGRPEGXek2EzKiHn67V49rs8evvyce0v9XO1Ki1nYuPk67K2OLZq+Kuk4+Jx+zx+P7/7di6xM30/vPl/P3ovtPFyt7CxbeXVHZlk5Kaqai9ubjHq8K3vdCupa2YppOXjIuThZCPjYeBgo98hYN8iIOUn4Z9fH14fXV0eW9xeXNsbGVwhXSX46FoallWW1lgVltXVVZaYWBilouirqGVnpN7gpKiqq6riZ+3yca8vre5sryztaetxtbO3sm/cG9lonyHr5y3enRPjXhwZayIvqOYeWWKn5yZxM7LvY2UhXt7hnVKbT40PE86S0dBYkw6XF+TYI1uaYJ8aYFfX5SGSWNeS0B6V15UR4CcfI6nscS/ycnPypddibvCwNi1rqhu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

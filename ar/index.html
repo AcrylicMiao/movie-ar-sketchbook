@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Scan a page · Movie AR Sketch Book</title>
+  <link rel="stylesheet" href="scanner.css">
+  <script defer src="recognition.js"></script>
+  <script defer src="scanner.js"></script>
+</head>
+<body>
+  <video id="camera" autoplay muted playsinline aria-label="Live camera"></video>
+  <main>
+    <div class="guide" id="guide" hidden aria-hidden="true"></div>
+    <section id="portal" hidden aria-label="The final bow">
+      <div class="door"><video id="film" playsinline muted loop preload="metadata" ></video></div>
+      <div class="step upper"></div>
+      <div class="step lower"></div>
+    </section>
+    <header>
+      <a id="back" href="../index.html#chapters">Back to chapters</a>
+      <p id="message" role="status">Tap Start AR and center the full painting.</p>
+      <div class="actions">
+        <button id="start" type="button">Start AR</button>
+        <button id="restart" type="button" hidden>Scan again</button>
+        <button id="sound" type="button" hidden aria-pressed="false">Sound on</button>
+        <a class="next-chapter" id="next-chapter" href="../fight-club/index.html" hidden>Next chapter · Fight Club</a>
+      </div>
+    </header>
+  </main>
+</body>
+</html>

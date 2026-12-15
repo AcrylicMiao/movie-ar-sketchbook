@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spider-Man | Parallel Frames</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e83932;color:#141318;font-family:Arial,sans-serif;--ink:#141318;--paper:#fff4d8;--gold:#ffdb42}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(#47060e70 1px,transparent 1.3px) 0 0/5px 5px;mask-image:linear-gradient(115deg,black,transparent 42%,black)}
+header,section,footer,nav,button,a{display:flex;align-items:center}
+header,section,footer{justify-content:space-between}
+header{padding:0 4vw;height:46px;background:var(--ink);color:var(--paper);font:700 12px monospace;letter-spacing:.1em}
+a{color:inherit;text-decoration:none;gap:10px}
+a:before{content:"";width:15px;height:10px;border-block:2px solid; background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat}
+main{width:min(91vw,1180px,128vh);margin:auto;padding:2.5vh 0}
+section{margin:0 0 2vh;gap:10px}
+h1{margin:0;color:var(--paper);font:400 clamp(42px,min(7.6vw,10vh),104px)/1 Impact,"Arial Black",Arial,sans-serif;letter-spacing:-.035em;transform:skew(-11deg) rotate(-2deg);-webkit-text-stroke:2px var(--ink);text-shadow:3px 4px var(--ink)}
+h2{margin:0;padding:7px 14px;background:var(--gold);border:3px solid;box-shadow:3px 3px var(--ink);font:italic 400 clamp(14px,2vw,26px) Impact,"Arial Black",Arial,sans-serif;transform:rotate(3deg)}
+button{cursor:pointer;color:inherit;background:none;border:0;padding:0;justify-content:center}
+button:focus-visible,a:focus-visible,.stage:focus-visible{outline:3px solid white;outline-offset:4px}
+.stage{position:relative;isolation:isolate;aspect-ratio:2.14;background:#111;border:5px solid var(--ink);box-shadow:6px 6px var(--ink);overflow:hidden;cursor:ew-resize;touch-action:none;user-select:none;-webkit-touch-callout:none}
+.layer,.layer img,.seam,.flash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+img{object-fit:cover;display:block}
+.layer{overflow:hidden}
+.layer img{object-position:var(--focus,50% 42%)}
+.seam{overflow:visible;filter:drop-shadow(2px 1px 0 black)}
+.knob{position:absolute;top:50%;transform:translate(-50%,-50%);border:3px solid;background:var(--gold);box-shadow:2px 3px var(--ink);width:52px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:bold 30px Arial;pointer-events:none}
+.stage:active .knob{background:white}
+.flash{opacity:0;background:radial-gradient(circle at 50% 65%,white,#ffbd55aa 28%,transparent 70%);mix-blend-mode:screen}
+footer{margin:18px 0 14px;font:900 13px monospace;text-transform:uppercase;gap:10px}
+#readout{background:var(--ink);color:var(--paper);padding:7px 12px;transform:skew(-7deg)}
+.controls{display:flex;align-items:center;gap:8px}
+.controls button{background:var(--paper);border:2px solid;box-shadow:2px 2px;width:38px;height:30px;font:bold 20px Arial}
+.controls button:active{transform:translate(2px,2px);box-shadow:none}
+nav{gap:1%;transform:skew(-5deg);margin:0 5px}
+nav button{position:relative;flex:1;min-width:0;border:3px solid;background:var(--ink);box-shadow:3px 3px;transition:transform .2s}
+nav img{width:100%;height:clamp(62px,11vh,130px);opacity:.78;filter:grayscale(.8)}
+nav span{position:absolute;bottom:0;left:0;padding:3px 8px;background:var(--paper);font:italic 900 14px Arial}
+nav button[aria-current=true],nav button:hover{transform:translateY(-4px);z-index:1}
+nav button[aria-current=true]{outline:3px solid var(--gold);outline-offset:-5px}
+nav button[aria-current=true] span{background:var(--gold)}
+nav button[aria-current=true] img,nav button:hover img{opacity:1;filter:none}
+@media(max-aspect-ratio:4/5){
+main{padding:4vh 0}header{font-size:10px}section{margin-bottom:3vh}
+h1{font-size:11vw;-webkit-text-stroke:1px var(--ink);letter-spacing:0;text-shadow:2px 2px var(--ink)}
+h2{font-size:3.4vw;max-width:30vw;padding:5px 9px;line-height:1.05}
+.stage{aspect-ratio:auto;height:47svh;border-width:4px}
+.stage[data-scene="4"]{background:#141318;height:51vw}
+.stage[data-scene="4"] img{object-fit:contain}
+.knob{width:40px;font-size:23px}
+footer{font-size:11px;flex-wrap:wrap;margin:18px 0}
+#hint{order:3;width:100%;text-align:center;padding:5px 0}
+nav{gap:4px}nav img{height:11svh}nav span{font-size:clamp(8px,2.4vw,13px);padding:4px 2px;width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><a href="../index.html#chapters">CHAPTERS</a><span>MOVIE AR SKETCH BOOK · 03</span></header>
+<main>
+<section><h1>SPIDER-MAN</h1><h2>PARALLEL FRAMES</h2></section>
+<div class="stage" role="slider" tabindex="0" aria-label="Compare frames" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+  <div class="layer"><img alt=""></div>
+  <div class="layer"><img alt=""></div>
+  <div class="flash"></div>
+  <svg class="seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline stroke="#fff4d8" stroke-width="5" vector-effect="non-scaling-stroke" fill="none"/></svg>
+  <div class="knob" aria-hidden="true">↔</div>
+</div>
+<footer>
+  <span id="readout" aria-live="polite"></span>
+  <span id="hint">Drag to compare · Hold to reveal</span>
+  <div class="controls"><button aria-label="Previous pair">←</button><button aria-label="Next pair">→</button></div>
+</footer>
+<nav aria-label="Scene pairs"></nav>
+</main>
+<script>
+const scenes = [
+  ['Crowd','MCU / MS',1,2,'50% 26%','50% 26%'],
+  ['Loss','Two-shot',3,4,'44% 25%','54% 25%'],
+  ['Fall','High angle',6,7,'32% 50%','32% 50%'],
+  ['Kiss','Close-up',8,10,'50% 48%','50% 48%'],
+  ['Skyline','Wide shot',5,9,'50% 50%','50% 50%']
+];
+const stage = document.querySelector('.stage');
+const [base, overlay] = stage.querySelectorAll('.layer');
+const seam = stage.querySelector('polyline');
+const knob = stage.querySelector('.knob');
+const strip = document.querySelector('nav');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const source = id => 'images/' + String(id).padStart(2,'0') + '.webp';
+let scene = 0, split = 50, gesture = null, timer, animation;
+function render(value) {
+  split = Math.max(0,Math.min(100,value));
+  const tilt = Math.min(1,split/10,(100-split)/10);
+  const edges = [
+    [[8,0],[0,43],[3,42],[0,50],[-4,62],[-1,60],[-8,100]],
+    [[0,0],[0,100]],
+    [[-6,0],[2,37],[-2,36],[0,50],[6,76],[3,74],[8,100]],
+    [[0,0],[0,100]],
+    [[4,0],[0,50],[-4,100]]
+  ];
+  const points = edges[scene].map(([x,y])=>[split+x*tilt,y]);
+  const edge = points.map(([x,y])=>x+'% '+y+'%').join(',');
+  overlay.style.clipPath = 'polygon(0 0,'+edge+',0 100%)';
+  seam.setAttribute('points',points.map(pair=>pair.join(',')).join(' '));
+  knob.style.left = split+'%';
+  knob.style.opacity = Math.min(1,tilt*2);
+  stage.setAttribute('aria-valuenow',Math.round(split));
+}
+function tween(target) {
+  cancelAnimationFrame(animation);
+  const start = performance.now(), from = split;
+  const duration = [350,580,0,470,750][scene];
+  if (motion.matches || !duration) return render(target);
+  function step(now) {
+    const t = Math.min(1,(now-start)/duration);
+    render(from+(target-from)*(1-Math.pow(1-t,3)));
+    if(t<1) animation=requestAnimationFrame(step);
+  }
+  animation=requestAnimationFrame(step);
+}
+function reveal(){
+  gesture.mode='hold';
+  const target = gesture.origin>50 ? 0 : 100;
+  if (!motion.matches) {
+    const image = (target ? overlay : base).firstElementChild;
+    const effects = [
+      [{transform:'scale(1.13) skewX(-3deg)'},{transform:'none'}],
+      [{filter:'blur(9px) grayscale(1)'},{filter:'none'}],
+      [{transform:'translateX(2%) scale(1.06)'},{transform:'translateX(-1%) scale(1.04)'},{transform:'none'}],
+      [{filter:'brightness(1.6)'},{filter:'none'}],
+      [{transform:'scale(1.18)'},{transform:'none'}]
+    ];
+    image.animate(effects[scene],{duration:[350,650,160,600,1200][scene],easing:'ease-out'});
+    if(scene===3) stage.querySelector('.flash').animate({opacity:[0,.9,0]},600);
+  }
+  tween(target);
+}
+function finish(cancelled=false){
+  clearTimeout(timer);
+  if(!gesture)return;
+  const {mode,origin,dy}=gesture;
+  gesture=null;
+  if(cancelled || mode==='hold') tween(origin);
+  else if(mode==='swipe' && Math.abs(dy)>40) choose(scene-Math.sign(dy));
+  else if(mode==='tap') tween(origin===50 ? 100 : origin>50 ? 0 : 50);
+}
+function choose(index){
+  finish(true);
+  cancelAnimationFrame(animation);
+  scene=(index+scenes.length)%scenes.length;
+  const [name,shot,a,b,focusA,focusB]=scenes[scene];
+  stage.dataset.scene=scene;
+  base.firstElementChild.src=source(a);
+  overlay.firstElementChild.src=source(b);
+  base.style.setProperty('--focus',focusA);
+  overlay.style.setProperty('--focus',focusB);
+  document.querySelector('#readout').textContent='0'+(scene+1)+' / 05 · '+shot;
+  stage.setAttribute('aria-label',name+' — compare frames');
+  Array.from(strip.children).forEach((button,i)=>button.setAttribute('aria-current',i===scene));
+  render(50);
+  if(!motion.matches) stage.animate([{opacity:.65,transform:'translateY(7px)'},{opacity:1,transform:'none'}],220);
+}
+scenes.forEach(([name,shot,a,b],index)=>{
+  const button=document.createElement('button');
+  const label=document.createElement('span');
+  const thumb=new Image();
+  thumb.src=source(a);
+  thumb.alt='';
+  label.textContent=name.toUpperCase();
+  button.append(thumb,label);
+  button.onclick=()=>choose(index);
+  strip.append(button);
+  const preload = new Image(); preload.src=source(b);
+});
+stage.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0 || gesture)return;
+  cancelAnimationFrame(animation);
+  stage.setPointerCapture(e.pointerId);
+  gesture={mode:'tap',x:e.clientX,y:e.clientY,dy:0,origin:split,id:e.pointerId};
+  timer=setTimeout(reveal,210);
+};
+stage.onpointermove=e=>{
+  if(!gesture || gesture.id!==e.pointerId)return;
+  const dx=e.clientX-gesture.x;
+  gesture.dy=e.clientY-gesture.y;
+  if(gesture.mode==='tap' && Math.hypot(dx,gesture.dy)>7){
+    clearTimeout(timer);
+    gesture.mode=Math.abs(dx)>Math.abs(gesture.dy)?'drag':'swipe';
+  }
+  if(gesture.mode==='drag'){
+    const rect=stage.getBoundingClientRect();
+    render(100*(e.clientX-rect.left)/rect.width);
+  }
+};
+stage.onpointerup=e=>{if(e.pointerId===gesture?.id)finish()};
+stage.onpointercancel=stage.onlostpointercapture=()=>finish(true);
+window.onblur=()=>finish(true);
+stage.oncontextmenu=e=>e.preventDefault();
+const [prev,next]=document.querySelectorAll('.controls button');
+prev.onclick=()=>choose(scene-1);
+next.onclick=()=>choose(scene+1);
+document.onkeydown=e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    const direction=e.key==='ArrowLeft'?-1:1;
+    if(e.target===stage){
+      cancelAnimationFrame(animation);
+      render(split+direction*5);
+    }else choose(scene+direction);
+  }
+  if(e.target===stage && e.key===' '){
+    e.preventDefault();
+    if(!gesture){gesture={origin:split};reveal()}
+  }
+};
+document.onkeyup=e=>{if(e.key===' ')finish()};
+choose(0);
+</script>
+</body>
+</html>
+

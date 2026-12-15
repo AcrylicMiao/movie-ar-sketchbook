@@ -1,0 +1,5 @@
+Movie AR Sketch Book
+
+打开 index.html，从章节目录进入三章。第三章 Spider-Man 的十张图片位于 spider-man/images。
+第二章使用《Words You Can't Shred》台词碎纸机引导页。
+发布时把整个 movie-ar-sketch-book-guide 文件夹上传到 GitHub Pages 的发布目录并保留内部结构。
