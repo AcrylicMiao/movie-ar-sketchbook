@@ -4,6 +4,7 @@ const camera = document.getElementById("camera");
 const message = document.getElementById("message");
 const start = document.getElementById("start");
 const restart = document.getElementById("restart");
+const preview = document.getElementById("preview");
 const sound = document.getElementById("sound");
 const nextChapter = document.getElementById("next-chapter");
 const guide = document.getElementById("guide");
@@ -35,6 +36,8 @@ document.body.dataset.mode = selected ? chapter : "auto";
 let stream;
 let scanTimer;
 let previous;
+let consecutiveMatches;
+let scanStarted;
 let phase = "idle";
 let revealAnimation;
 
@@ -62,10 +65,11 @@ function readCameraFrame() {
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 
-function reveal(item) {
+function reveal(item, recognized = true) {
   const scanFrame = guide.getBoundingClientRect();
   phase = "playing";
   guide.hidden = true;
+  preview.hidden = true;
   portal.classList.toggle("night", item === fight);
   portal.setAttribute("aria-label", item.title);
   portal.hidden = restart.hidden = sound.hidden = nextChapter.hidden = false;
@@ -86,7 +90,8 @@ function reveal(item) {
   }
   nextChapter.href = item.next;
   nextChapter.textContent = "Next · " + item.nextTitle;
-  message.textContent = item.title + " · Page recognized";
+  message.textContent = item.title + (recognized ? " · Page recognized" : " · Animation preview");
+  if (!recognized) stopCamera();
   film.controls = false;
   film.src = item.video;
   film.play().catch(() => {
@@ -98,22 +103,25 @@ function reveal(item) {
 
 function scan() {
   if (phase !== "scanning") return;
+  if (selected === truman && performance.now() - scanStarted > 8000) preview.hidden = false;
   if (!document.hidden && camera.readyState >= 2) {
     try {
       const frame = readCameraFrame();
       let match = null;
-      let best = 0.69;
+      let best = -Infinity;
       for (const item of choices) {
         let score = TrumanRecognition.find(frame, item.reference, item === truman);
-        if (item.centerReference?.data && score < 0.69) {
+        const threshold = item === truman ? 0.60 : 0.69;
+        if (item.centerReference?.data && score < threshold) {
           score = Math.max(score, TrumanRecognition.find(frame, item.centerReference, true));
         }
-        if (score >= best) {
+        if (score >= threshold && score >= best) {
           best = score;
           match = item;
         }
       }
-      if (match && match === previous) return reveal(match);
+      consecutiveMatches = match && match === previous ? consecutiveMatches + 1 : 1;
+      if (match && consecutiveMatches >= (match === truman ? 3 : 2)) return reveal(match);
       previous = match;
     } catch {
       return fail("Camera frame unavailable. Try again.");
@@ -126,7 +134,7 @@ function resetPlayback() {
   revealAnimation?.cancel();
   nightScene.hidden = true;
   document.body.classList.remove("night-reveal");
-  portal.hidden = restart.hidden = sound.hidden = nextChapter.hidden = true;
+  portal.hidden = restart.hidden = sound.hidden = nextChapter.hidden = preview.hidden = true;
   film.pause();
   film.removeAttribute("src");
   film.load();
@@ -138,6 +146,8 @@ function resetPlayback() {
 function beginScan() {
   phase = "scanning";
   previous = null;
+  consecutiveMatches = 0;
+  scanStarted = performance.now();
   guide.hidden = false;
   message.textContent = selected?.hint || "Center the full Truman Show or Fight Club page and hold still.";
   scan();
@@ -147,6 +157,7 @@ function fail(text) {
   stopCamera();
   phase = "idle";
   guide.hidden = true;
+  preview.hidden = true;
   start.hidden = start.disabled = false;
   message.textContent = text;
 }
@@ -194,6 +205,9 @@ async function requestScan() {
 
 start.addEventListener("click", requestScan);
 restart.addEventListener("click", requestScan);
+preview.addEventListener("click", () => {
+  if (selected === truman && phase === "scanning") reveal(truman, false);
+});
 sound.addEventListener("click", () => {
   film.muted = !film.muted;
   sound.setAttribute("aria-pressed", String(!film.muted));

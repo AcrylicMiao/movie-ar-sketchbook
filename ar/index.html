@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Scan a page · Movie AR Sketch Book</title>
   <link rel="stylesheet" href="scanner.css?v=night-scene">
-  <script defer src="recognition.js?v=truman-scan"></script>
-  <script defer src="scanner.js?v=truman-scan"></script>
+  <script defer src="recognition.js?v=truman-camera2"></script>
+  <script defer src="scanner.js?v=truman-camera2"></script>
 </head>
 <body>
   <video id="camera" autoplay muted playsinline aria-label="Live camera"></video>
@@ -24,6 +24,7 @@
       <div class="actions">
         <button id="start" type="button">Start AR</button>
         <button id="restart" type="button" hidden>Scan again</button>
+        <button id="preview" type="button" hidden>Watch without scanning</button>
         <button id="sound" type="button" hidden aria-pressed="false">Sound on</button>
         <a class="next-chapter" id="next-chapter" href="../fight-club/index.html" hidden>Next chapter · Fight Club</a>
       </div>

@@ -92,7 +92,7 @@ window.TrumanRecognition = (() => {
       }
     }
     if (best < 0.38) return best;
-    for (const step of [1, 0.5]) {
+    for (const step of wideSearch ? [1, 0.5, 0.25] : [1, 0.5]) {
       const center = pose;
       const offsets = [-step, 0, step];
       for (const x of offsets) for (const y of offsets) for (const size of offsets) {
