@@ -9,6 +9,7 @@ const sound = document.getElementById("sound");
 const nextChapter = document.getElementById("next-chapter");
 const guide = document.getElementById("guide");
 const nightScene = document.getElementById("night-scene");
+const trumanSky = document.getElementById("truman-sky");
 const portal = document.getElementById("portal");
 const film = document.getElementById("film");
 const trumanMusic = document.getElementById("truman-music");
@@ -76,8 +77,9 @@ function reveal(item, recognized = true) {
   portal.classList.toggle("night", item === fight);
   portal.setAttribute("aria-label", item.title);
   portal.hidden = restart.hidden = sound.hidden = nextChapter.hidden = false;
+  stopCamera();
+  trumanSky.hidden = item !== truman;
   if (item === fight) {
-    stopCamera();
     nightScene.hidden = false;
     document.body.classList.add("night-reveal");
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -94,7 +96,6 @@ function reveal(item, recognized = true) {
   nextChapter.href = item.next;
   nextChapter.textContent = "Next · " + item.nextTitle;
   message.textContent = item.title + (recognized ? " · Page recognized" : " · Animation preview");
-  if (!recognized) stopCamera();
   film.controls = false;
   film.src = item.video;
   film.play().catch(() => {
@@ -139,6 +140,7 @@ function resetPlayback() {
   trumanMusic.currentTime = 0;
   revealAnimation?.cancel();
   nightScene.hidden = true;
+  trumanSky.hidden = true;
   document.body.classList.remove("night-reveal");
   portal.hidden = restart.hidden = sound.hidden = nextChapter.hidden = preview.hidden = true;
   film.pause();
@@ -169,6 +171,7 @@ function fail(text) {
 
 function stopCamera() {
   clearTimeout(scanTimer);
+  camera.hidden = true;
   stream?.getTracks().forEach(track => track.stop());
   stream = undefined;
   camera.srcObject = null;
@@ -185,10 +188,11 @@ async function requestScan() {
   start.disabled = true;
   message.textContent = "Allow camera access to scan your sketchbook.";
   try {
-    stream ??= await navigator.mediaDevices.getUserMedia({
+    stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: "environment" }, width: { ideal: 960 } }, audio: false
     });
     camera.srcObject = stream;
+    camera.hidden = false;
     await camera.play();
   } catch (error) {
     const details = {

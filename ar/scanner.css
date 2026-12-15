@@ -23,6 +23,25 @@ body[data-mode="auto"] .guide { width:min(88vw, 55svh); aspect-ratio: 1; }
 .night .door { border:4px solid #e7deca; box-shadow:0 0 32px #326cc96b; }
 .night .door video { aspect-ratio:16/9; }
 .night .step { display:none; }
+#truman-sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 48% 46%, #a3d7ee90, transparent 58%),
+    linear-gradient(180deg, #0b2552 2%, #315b8e 34%, #679dbe 67%, #274567 100%);
+}
+#truman-sky::before {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  background:
+    radial-gradient(ellipse at 11% 48%, #ebf8ff80, transparent 29%),
+    radial-gradient(ellipse at 84% 32%, #d9eaff60, transparent 24%),
+    radial-gradient(ellipse at 76% 71%, #d4eaff55, transparent 33%);
+  filter: blur(26px);
+}
 #night-scene {
   position: fixed;
   inset: 0;
@@ -68,6 +87,7 @@ body[data-mode="auto"] .guide { width:min(88vw, 55svh); aspect-ratio: 1; }
   box-shadow: 0 0 32px #567ee16b, 0 22px 68px #000a;
 }
 @media (prefers-reduced-motion: no-preference) {
+  #truman-sky { animation: night-fade .65s ease-out both; }
   #night-scene { animation: night-fade .8s ease-out both; }
   #night-scene i { animation: night-drift 11s ease-in-out infinite alternate; }
   #night-scene i + i { animation-delay: -5s; animation-duration: 16s; }
