@@ -15,7 +15,7 @@ const ctx = canvas.getContext("2d", { willReadFrequently: true });
 const truman = {
   title: "The Truman Show", target: "target.jpg", video: "truman.mp4",
   back: "../truman-wall/index.html#finale", next: "../fight-club/index.html",
-  nextTitle: "Fight Club", hint: "Center the blue steps and black door."
+  nextTitle: "Fight Club", hint: "Fit the full drawing in the frame, including the handwritten quote."
 };
 const fight = {
   title: "Fight Club", target: "fight.jpg", video: "fight.mp4",
@@ -46,6 +46,9 @@ async function prepare(item) {
   const reference = TrumanRecognition.buildReference(artwork);
   if (!reference.data) throw new Error("Invalid artwork");
   item.reference = reference;
+  if (item === truman) {
+    item.centerReference = TrumanRecognition.buildReference(artwork, [.025, .15, .95, .69]);
+  }
 }
 
 function readCameraFrame() {
@@ -101,7 +104,10 @@ function scan() {
       let match = null;
       let best = 0.69;
       for (const item of choices) {
-        const score = TrumanRecognition.find(frame, item.reference);
+        let score = TrumanRecognition.find(frame, item.reference, item === truman);
+        if (item.centerReference?.data && score < 0.69) {
+          score = Math.max(score, TrumanRecognition.find(frame, item.centerReference, true));
+        }
         if (score >= best) {
           best = score;
           match = item;

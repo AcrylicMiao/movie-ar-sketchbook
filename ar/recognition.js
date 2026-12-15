@@ -48,18 +48,20 @@ window.TrumanRecognition = (() => {
     return correlation / count - 0.9 * hueError / count;
   }
 
-  function buildReference(image) {
+  function buildReference(image, crop = [0, 0, 1, 1]) {
+    const [x, y, width, height] = crop;
     const canvas = document.createElement("canvas");
     canvas.width = 140;
-    canvas.height = Math.round(140 * image.naturalHeight / image.naturalWidth);
+    canvas.height = Math.round(140 * (image.naturalHeight * height) / (image.naturalWidth * width));
     const ctx = canvas.getContext("2d");
-    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, x * image.naturalWidth, y * image.naturalHeight,
+      width * image.naturalWidth, height * image.naturalHeight, 0, 0, canvas.width, canvas.height);
     const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
     return { aspect: canvas.width / canvas.height, data: describe(frame, canvas.width / 2, canvas.height / 2,
       canvas.width, canvas.height, 0, new Float32Array(count * 2)) };
   }
 
-  function find(frame, reference) {
+  function find(frame, reference, wideSearch = false) {
     const sample = new Float32Array(count * 2);
     const minDimension = Math.min(frame.width / reference.aspect, frame.height);
     let best = -Infinity;
@@ -74,10 +76,14 @@ window.TrumanRecognition = (() => {
         pose = { x, y, size, stretch, angle };
       }
     }
-    for (const size of [0.48, 0.57, 0.66, 0.75, 0.83, 0.91, 0.98]) {
+    const sizes = wideSearch ? [0.26, 0.34, 0.41, 0.48, 0.57, 0.66, 0.75, 0.83, 0.91, 0.98] :
+      [0.48, 0.57, 0.66, 0.75, 0.83, 0.91, 0.98];
+    const verticalCenters = wideSearch ? [0.30, 0.39, 0.46, 0.50, 0.53, 0.56, 0.60, 0.67, 0.74] :
+      [0.39, 0.46, 0.50, 0.53, 0.56, 0.60, 0.67];
+    for (const size of sizes) {
       for (const stretch of [0.87, 1, 1.13]) {
         for (const angle of [-0.31, -0.16, 0, 0.16, 0.31]) {
-          for (const y of [0.39, 0.46, 0.50, 0.53, 0.56, 0.60, 0.67]) {
+          for (const y of verticalCenters) {
             for (const x of [0.36, 0.43, 0.50, 0.57, 0.64]) {
               consider(x, y, size, stretch, angle);
             }
